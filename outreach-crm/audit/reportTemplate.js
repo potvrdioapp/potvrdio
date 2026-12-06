@@ -6,36 +6,110 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
-const CATEGORY_LABELS = {
-  mobile_ux: {
-    label: 'Mobilni UX',
-    color: '#60a5fa',
-    bg: 'rgba(59, 130, 246, 0.14)',
-    border: 'rgba(59, 130, 246, 0.32)'
-  },
-  checkout_cro: {
-    label: 'Checkout & Konverzija',
-    color: '#c084fc',
-    bg: 'rgba(168, 85, 247, 0.14)',
-    border: 'rgba(168, 85, 247, 0.32)'
-  },
-  cod_risk: {
-    label: 'Pouzeće & Dostava',
-    color: '#fbbf24',
-    bg: 'rgba(245, 158, 11, 0.14)',
-    border: 'rgba(245, 158, 11, 0.32)'
-  }
+const CATEGORY_META = {
+  mobile_ux: { label: 'Mobilno iskustvo', dot: '#60a5fa' },
+  checkout_cro: { label: 'Checkout i konverzija', dot: '#a78bfa' },
+  cod_risk: { label: 'Pouzeće i dostava', dot: '#f59e0b' }
 };
+
+// Minimal 16px stroke=1.5 inline SVG icons (zero emoji, single icon language)
+const ICONS = {
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  alert: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  external: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  zoom: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>',
+  printer: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  phone: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  brandMark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C7.03 3 3 6.58 3 11c0 2.18.98 4.16 2.57 5.6L4.5 21l4.74-1.66c.88.24 1.8.36 2.76.36 4.97 0 9-3.58 9-8s-4.03-8.7-9-8.7Z" stroke="#f3f4f6" stroke-width="1.75" stroke-linejoin="round"/><path d="M8.5 11.4 10.9 13.8 15.8 8.9" stroke="#22af75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+function buildDiagnostics(crawl, findings) {
+  const rows = [];
+  const loadMs = crawl?.timings?.homeLoadMs;
+  if (typeof loadMs === 'number' && loadMs > 0) {
+    const sec = (loadMs / 1000).toFixed(1) + ' s';
+    const state = loadMs <= 3200 ? 'ok' : (loadMs <= 5500 ? 'warn' : 'fail');
+    rows.push({
+      label: 'Učitavanje na mobilnom',
+      value: sec,
+      note: state === 'ok' ? 'Brzo otvaranje' : (state === 'warn' ? 'Cilj ispod 3,0 s' : 'Sporo za 4G kupce'),
+      state
+    });
+  }
+
+  const dom = crawl?.checkoutDom;
+  if (dom) {
+    if (typeof dom.visibleFieldCount === 'number' && dom.visibleFieldCount > 0) {
+      const state = dom.visibleFieldCount <= 10 ? 'ok' : (dom.visibleFieldCount <= 14 ? 'warn' : 'fail');
+      rows.push({
+        label: 'Polja na checkout-u',
+        value: `${dom.visibleFieldCount} polja`,
+        note: state === 'ok' ? 'Kratka forma' : 'Preporuka: 7 do 9 polja',
+        state
+      });
+    }
+
+    if (dom.phoneValidationTest?.tested) {
+      const ok = !dom.phoneValidationTest.acceptedLetters;
+      rows.push({
+        label: 'Provera broja telefona',
+        value: ok ? 'Aktivna' : 'Bez kontrole',
+        note: ok ? 'Blokira pogrešan unos' : 'Polje prihvata i slova',
+        state: ok ? 'ok' : 'fail'
+      });
+    }
+
+    rows.push({
+      label: 'Polje za stan i sprat',
+      value: dom.hasSeparateApartmentOrFloorField ? 'Postoji' : 'Nedostaje',
+      note: dom.hasSeparateApartmentOrFloorField ? 'Olakšava dostavu kuriru' : 'Samo polje ulice',
+      state: dom.hasSeparateApartmentOrFloorField ? 'ok' : 'warn'
+    });
+  }
+
+  const sig = crawl?.homepage?.signals;
+  if (sig) {
+    const hasGa = !!sig.hasGA4;
+    const hasMeta = !!sig.hasMetaPixel;
+    const val = hasGa && hasMeta ? 'GA4 + Meta Pixel' : (hasGa ? 'Samo GA4' : (hasMeta ? 'Samo Meta Pixel' : 'Nije povezano'));
+    const state = hasGa && hasMeta ? 'ok' : (hasGa || hasMeta ? 'warn' : 'fail');
+    rows.push({
+      label: 'Analitika i remarketing',
+      value: val,
+      note: state === 'ok' ? 'Praćenje aktivno' : 'Nedostaje deo merenja',
+      state
+    });
+  }
+
+  // Compute honest readiness score from real diagnostic checks + severity counts
+  let score = 88;
+  for (const f of findings) {
+    score -= f.severity === 'high' ? 14 : 7;
+  }
+  for (const r of rows) {
+    if (r.state === 'fail') score -= 4;
+  }
+  score = Math.max(38, Math.min(92, score));
+
+  return { rows: rows.slice(0, 5), score };
+}
 
 function renderShareableReportHtml({ store, audit, staticAssets = false }) {
   const analysis = audit.analysis || {};
+  const crawl = audit.crawl || {};
   const screenshots = audit.screenshots || {};
   const strengths = Array.isArray(analysis.strengths) ? analysis.strengths : [];
   const findings = Array.isArray(analysis.findings) ? analysis.findings : [];
   const highCount = findings.filter(f => f.severity === 'high').length;
   const dateStr = new Date(audit.updated_at || audit.created_at || Date.now())
-    .toLocaleDateString('sr-RS', { day: 'numeric', month: 'long', year: 'numeric' });
+    .toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long', year: 'numeric' });
   const cleanDomain = String(store.website || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  const testedProduct = crawl?.productTested?.title || null;
+
+  const { rows: diagRows, score } = buildDiagnostics(crawl, findings);
+  const scoreColor = score >= 75 ? '#22af75' : (score >= 58 ? '#f59e0b' : '#f43f5e');
+  const scoreLabel = score >= 75 ? 'Dobra osnova, sitne korekcije' : (score >= 58 ? 'Jasan prostor za rast konverzije' : 'Prioritetne prepreke na naplati');
 
   const getImgSrc = (key) => {
     if (!key || !screenshots[key]) return '';
@@ -43,44 +117,79 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
   };
 
   const getCaption = (key) => {
-    if (key === 'mobile_checkout') return 'Mobilni checkout (390px)';
-    if (key === 'desktop_checkout') return 'Desktop checkout';
-    if (key === 'mobile_product') return 'Mobilna stranica proizvoda (390px)';
-    return 'Mobilna početna stranica (390px)';
+    if (key === 'mobile_checkout') return 'Mobilni checkout · 390px';
+    if (key === 'desktop_checkout') return 'Desktop checkout · 1366px';
+    if (key === 'mobile_product') return 'Mobilna stranica proizvoda · 390px';
+    return 'Mobilna početna stranica · 390px';
   };
 
-  const renderShotCard = (key) => {
+  const renderDevice = (key) => {
     const src = getImgSrc(key);
     if (!src) return '';
     const isDesktop = key === 'desktop_checkout';
     const caption = getCaption(key);
     return `
-      <figure class="device-frame ${isDesktop ? 'is-desktop' : 'is-mobile'}">
-        <div class="device-bar">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <span class="device-url">${esc(cleanDomain)}</span>
-          <span class="zoom-hint">Uvećaj ↗</span>
+      <figure class="device ${isDesktop ? 'device-desktop' : 'device-mobile'}">
+        <div class="device-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="chrome-url">${esc(cleanDomain)}</div>
+          <button type="button" class="chrome-zoom" data-zoom-src="${src}" data-zoom-caption="${esc(caption)}" aria-label="Uvećaj snimak">
+            ${ICONS.zoom}
+            <span>Uvećaj</span>
+          </button>
         </div>
-        <button type="button" class="shot-btn" data-zoom-src="${src}" data-zoom-caption="${esc(caption)}" aria-label="Uvećaj snimak">
+        <button type="button" class="device-screen" data-zoom-src="${src}" data-zoom-caption="${esc(caption)}" aria-label="Uvećaj snimak ekrana">
           <img src="${src}" alt="${esc(caption)}" loading="lazy" />
         </button>
-        <figcaption>${esc(caption)}</figcaption>
+        <figcaption class="device-cap">${esc(caption)}</figcaption>
       </figure>
     `;
   };
 
-  const strengthsHtml = strengths.length ? `
-    <section class="card strengths-card">
-      <div class="section-head">
-        <span class="kicker emerald">✓ Šta već radite odlično</span>
+  const diagHtml = diagRows.length ? `
+    <div class="diag-panel">
+      <div class="diag-score-row">
+        <div>
+          <div class="diag-score-label">Ocena mobilnog toka</div>
+          <div class="diag-score-sub">${esc(scoreLabel)}</div>
+        </div>
+        <div class="diag-score-num" style="color:${scoreColor}">
+          <span>${score}</span><small>/100</small>
+        </div>
       </div>
-      <div class="strength-grid">
+      <div class="score-track" aria-hidden="true">
+        <div class="score-fill" style="width:${score}%;background:${scoreColor}"></div>
+      </div>
+      <div class="diag-list">
+        ${diagRows.map(r => `
+          <div class="diag-row">
+            <div class="diag-left">
+              <span class="state-icon state-${r.state}">${r.state === 'ok' ? ICONS.check : (r.state === 'warn' ? ICONS.alert : ICONS.x)}</span>
+              <div>
+                <div class="diag-name">${esc(r.label)}</div>
+                <div class="diag-note">${esc(r.note)}</div>
+              </div>
+            </div>
+            <div class="diag-val state-text-${r.state}">${esc(r.value)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  const strengthsHtml = strengths.length ? `
+    <section class="section">
+      <div class="section-meta">
+        <span class="sec-index">00</span>
+        <span class="sec-title">Šta već radi odlično</span>
+      </div>
+      <div class="strengths-box">
         ${strengths.map(s => `
-          <div class="strength-item">
-            <div class="strength-icon">✓</div>
+          <div class="strength-row">
+            <span class="strength-mark">${ICONS.check}</span>
             <div>
-              <h3>${esc(s.title_sr)}</h3>
-              <p>${esc(s.detail_sr)}</p>
+              <div class="strength-title">${esc(s.title_sr)}</div>
+              <p class="strength-desc">${esc(s.detail_sr)}</p>
             </div>
           </div>
         `).join('')}
@@ -89,43 +198,65 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
   ` : '';
 
   const findingsHtml = findings.map((f, idx) => {
-    const cat = CATEGORY_LABELS[f.category] || CATEGORY_LABELS.checkout_cro;
-    const shotHtml = f.screenshot_key && screenshots[f.screenshot_key] ? renderShotCard(f.screenshot_key) : '';
+    const cat = CATEGORY_META[f.category] || CATEGORY_META.checkout_cro;
+    const shotHtml = f.screenshot_key && screenshots[f.screenshot_key] ? renderDevice(f.screenshot_key) : '';
+    const num = String(idx + 1).padStart(2, '0');
 
     return `
-      <article class="card finding-card ${shotHtml ? 'has-shot' : ''}">
-        <div class="finding-main">
-          <div class="finding-badges">
-            <span class="num-badge">0${idx + 1}</span>
-            <span class="pill" style="color:${cat.color};background:${cat.bg};border-color:${cat.border}">${esc(cat.label)}</span>
-            ${f.severity === 'high' ? '<span class="pill pill-high">● Visok prioritet</span>' : '<span class="pill pill-med">Brzo poboljšanje</span>'}
+      <article class="finding ${shotHtml ? 'finding-split' : ''}" id="nalaz-${idx + 1}">
+        <div class="finding-content">
+          <div class="finding-head">
+            <span class="ruler-num">${num}</span>
+            <span class="cat-tag"><i style="background:${cat.dot}"></i>${esc(cat.label)}</span>
+            <span class="sev-tag ${f.severity === 'high' ? 'sev-high' : 'sev-med'}">${f.severity === 'high' ? 'Visok prioritet' : 'Brzo poboljšanje'}</span>
           </div>
 
           <h2>${esc(f.title_sr)}</h2>
-          <p class="finding-desc">${esc(f.detail_sr)}</p>
+          <p class="finding-body">${esc(f.detail_sr)}</p>
 
           ${f.evidence ? `
-            <div class="evidence-strip">
-              <span class="ev-label">ŠTA JE PRIMEĆENO NA SAJTU</span>
-              <span class="ev-text">${esc(f.evidence)}</span>
+            <div class="obs-block">
+              <div class="obs-label">Zabeleženo tokom testa</div>
+              <div class="obs-val">${esc(f.evidence)}</div>
             </div>
           ` : ''}
 
-          <div class="detail-grid">
-            <div class="mini-box impact-box">
-              <div class="mini-label">Uticaj na prodaju / trošak</div>
+          <div class="two-notes">
+            <div class="note-col">
+              <div class="note-title note-impact">Zašto je važno</div>
               <p>${esc(f.business_impact_sr)}</p>
             </div>
-            <div class="mini-box fix-box">
-              <div class="mini-label">Preporučeno rešenje</div>
+            <div class="note-col">
+              <div class="note-title note-fix">Kako rešiti</div>
               <p>${esc(f.quick_fix_sr)}</p>
             </div>
           </div>
         </div>
-        ${shotHtml ? `<div class="finding-media">${shotHtml}</div>` : ''}
+        ${shotHtml ? `<div class="finding-stage">${shotHtml}</div>` : ''}
       </article>
     `;
   }).join('');
+
+  const checklistHtml = findings.length ? `
+    <section class="section">
+      <div class="section-meta">
+        <span class="sec-index">✓</span>
+        <span class="sec-title">Kratka lista za vašeg programera</span>
+      </div>
+      <div class="checklist-card">
+        ${findings.map((f, idx) => `
+          <div class="check-row">
+            <span class="check-num">0${idx + 1}</span>
+            <div class="check-main">
+              <div class="check-fix">${esc(f.quick_fix_sr)}</div>
+              <div class="check-ref">${esc(f.title_sr)}</div>
+            </div>
+            <span class="check-effort">${f.severity === 'high' ? 'Prioritet' : '5–10 min'}</span>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  ` : '';
 
   return `<!DOCTYPE html>
 <html lang="sr">
@@ -133,454 +264,535 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Kratak pregled mobilnog checkout-a · ${esc(store.name)}</title>
+  <title>Pregled mobilnog checkout-a · ${esc(store.name)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #090d16;
-      --card: #111827;
-      --card-2: #0d1322;
-      --border: #1f2937;
-      --border-strong: #2d3a4f;
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --soft: #cbd5e1;
-      --brand: #6366f1;
-      --amber: #f59e0b;
-      --emerald: #10b981;
-      --rose: #f43f5e;
+      --bg: #0b0d12;
+      --surface: #12151e;
+      --surface-2: #171b26;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-1: #f3f4f6;
+      --text-2: #9ca3af;
+      --text-3: #6b7280;
+      --accent: #22af75;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
+
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background:
-        radial-gradient(900px 420px at 18% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
-        radial-gradient(700px 380px at 88% 0%, rgba(245, 158, 11, 0.11), transparent 55%),
-        var(--bg);
-      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      font-size: 15px;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
 
-    /* TOP BAR */
-    .topbar {
+    /* QUIET TOP NAV */
+    .nav {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(9, 13, 22, 0.82);
-      backdrop-filter: blur(14px);
+      background: rgba(11, 13, 18, 0.88);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
-    .topbar-inner {
-      max-width: 1060px;
+    .nav-inner {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 13px 20px;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
     }
-    .brand-lockup {
+    .nav-left {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
     }
-    .brand-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #4f46e5, #818cf8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      color: #fff;
-      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
-      flex-shrink: 0;
-    }
-    .brand-text {
-      font-size: 13px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-text strong { color: var(--ink); font-weight: 700; }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .btn-pdf {
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 7px 13px;
-      font-size: 12px;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn-pdf:hover { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.5); color: #fff; }
-
-    /* MAIN CONTAINER */
-    .wrap {
-      max-width: 1060px;
-      margin: 28px auto 72px;
-      padding: 0 20px;
-    }
-
-    /* HERO */
-    .hero {
-      position: relative;
-      background: linear-gradient(180deg, rgba(17, 24, 39, 0.96), rgba(13, 19, 34, 0.98));
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 30px 32px;
-      margin-bottom: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
-      overflow: hidden;
-    }
-    .hero::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 2px;
-      background: linear-gradient(90deg, #6366f1, #f59e0b, #10b981);
-      opacity: 0.9;
-    }
-    .eyebrow {
+    .nav-brand {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      padding: 5px 11px;
-      border-radius: 999px;
-      margin-bottom: 14px;
+      gap: 8px;
+      color: var(--text-1);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
     }
-    .hero h1 {
-      margin: 0 0 10px;
-      font-size: 30px;
-      font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: -0.025em;
-      color: #fff;
-    }
-    .hero-sub {
-      margin: 0;
-      color: var(--soft);
-      font-size: 14.5px;
-      max-width: 720px;
-    }
-
-    .kpi-strip {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .kpi {
-      background: rgba(9, 13, 22, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-    }
-    .kpi-label {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .kpi-val {
-      margin-top: 3px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fff;
+    .nav-sep { color: var(--text-3); font-size: 13px; }
+    .nav-store {
+      font-size: 13px;
+      color: var(--text-2);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .kpi-val a { color: #818cf8; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
-    .kpi-val a:hover { text-decoration: underline; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .nav-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .btn-ghost:hover { background: var(--surface-2); border-color: rgba(255, 255, 255, 0.24); }
+    .btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* CARDS */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 26px 28px;
-      margin-bottom: 20px;
-      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.28);
+    /* PAGE SHELL */
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
     }
 
-    /* STRENGTHS */
-    .strengths-card {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(17, 24, 39, 0.96) 55%);
-      border-color: rgba(16, 185, 129, 0.28);
+    /* ASYMMETRIC EDITORIAL HERO */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: start;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
     }
-    .kicker {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 14px;
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 12px;
     }
-    .kicker.emerald { color: #34d399; }
-    .strength-grid { display: grid; gap: 14px; }
-    .strength-item { display: flex; gap: 13px; align-items: flex-start; }
-    .strength-icon {
-      width: 24px;
-      height: 24px;
+    .hero-kicker .dot {
+      width: 6px;
+      height: 6px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #34d399;
+      background: var(--accent);
+    }
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--text-1);
+    }
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 15.5px;
+      color: var(--text-2);
+      max-width: 540px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .meta-label { font-size: 12px; color: var(--text-3); }
+    .meta-val {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .meta-val a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-1);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+    }
+    .meta-val a:hover { color: var(--accent); }
+
+    /* DIAGNOSTIC TELEMETRY PANEL (MOMENT 1) */
+    .diag-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .diag-score-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .diag-score-label { font-size: 13px; font-weight: 500; color: var(--text-1); }
+    .diag-score-sub { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+    .diag-score-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .diag-score-num small { font-size: 13px; color: var(--text-3); margin-left: 2px; }
+    .score-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .score-fill { height: 100%; border-radius: 999px; }
+    .diag-list { display: flex; flex-direction: column; }
+    .diag-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
-      margin-top: 2px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
     }
-    .strength-item h3 { margin: 0 0 3px; font-size: 14.5px; font-weight: 700; color: #fff; }
-    .strength-item p { margin: 0; font-size: 13.5px; color: var(--soft); }
+    .diag-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .state-icon {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .state-ok { color: var(--accent); }
+    .state-warn { color: var(--warn); }
+    .state-fail { color: var(--danger); }
+    .diag-name { font-size: 13px; font-weight: 500; color: var(--text-1); }
+    .diag-note { font-size: 12px; color: var(--text-3); }
+    .diag-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .state-text-ok { color: var(--accent); }
+    .state-text-warn { color: var(--warn); }
+    .state-text-fail { color: var(--danger); }
+
+    /* SECTIONS */
+    .section { margin-top: 40px; }
+    .section-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .sec-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .sec-title { font-size: 14px; font-weight: 500; color: var(--text-2); }
+
+    /* STRENGTHS */
+    .strengths-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 20px;
+    }
+    .strength-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 0;
+    }
+    .strength-row + .strength-row { border-top: 1px solid var(--border); }
+    .strength-mark {
+      color: var(--accent);
+      display: inline-flex;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .strength-title { font-size: 14.5px; font-weight: 500; color: var(--text-1); margin-bottom: 3px; }
+    .strength-desc { margin: 0; font-size: 13.5px; color: var(--text-2); }
 
     /* FINDINGS */
-    .finding-card.has-shot {
+    .findings-wrap {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .finding {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .finding-split {
       display: grid;
-      grid-template-columns: 1.4fr 0.85fr;
-      gap: 28px;
+      grid-template-columns: 1.3fr 0.85fr;
+      gap: 32px;
       align-items: start;
     }
-    .finding-badges {
+    .finding-head {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .num-badge {
+    .ruler-num {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #94a3b8;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-strong);
-      padding: 3px 8px;
-      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
     }
-    .pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
+    .cat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .cat-tag i { width: 6px; height: 6px; border-radius: 999px; display: block; }
+    .sev-tag {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
       border: 1px solid;
     }
-    .pill-high {
+    .sev-high {
       color: #fda4af;
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.32);
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.25);
     }
-    .pill-med {
-      color: #cbd5e1;
-      background: rgba(148, 163, 184, 0.12);
-      border-color: rgba(148, 163, 184, 0.25);
+    .sev-med {
+      color: var(--text-2);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
     }
-    .finding-card h2 {
-      margin: 0 0 10px;
-      font-size: 20px;
-      font-weight: 800;
+
+    .finding h2 {
+      margin: 0 0 12px;
+      font-size: 21px;
+      font-weight: 600;
       line-height: 1.3;
       letter-spacing: -0.015em;
-      color: #fff;
+      color: var(--text-1);
     }
-    .finding-desc {
-      margin: 0 0 16px;
-      font-size: 14px;
-      color: var(--soft);
+    .finding-body {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      color: var(--text-2);
     }
-    .evidence-strip {
-      background: rgba(9, 13, 22, 0.78);
+
+    .obs-block {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--brand);
       border-radius: 10px;
-      padding: 11px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
     }
-    .ev-label {
+    .obs-label { font-size: 12px; color: var(--text-3); margin-bottom: 4px; }
+    .obs-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: #818cf8;
-    }
-    .ev-text {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      color: #e2e8f0;
+      font-size: 12.5px;
+      color: var(--text-1);
       line-height: 1.5;
     }
-    .detail-grid {
+
+    .two-notes {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
     }
-    .mini-box {
-      border-radius: 12px;
-      padding: 13px 15px;
-      border: 1px solid;
-    }
-    .mini-box p { margin: 5px 0 0; font-size: 13px; color: #e2e8f0; line-height: 1.5; }
-    .mini-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .impact-box {
-      background: rgba(245, 158, 11, 0.08);
-      border-color: rgba(245, 158, 11, 0.25);
-    }
-    .impact-box .mini-label { color: #fbbf24; }
-    .fix-box {
-      background: rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.25);
-    }
-    .fix-box .mini-label { color: #34d399; }
+    .note-title { font-size: 12.5px; font-weight: 500; margin-bottom: 6px; }
+    .note-impact { color: var(--warn); }
+    .note-fix { color: var(--accent); }
+    .note-col p { margin: 0; font-size: 13.5px; color: var(--text-2); line-height: 1.55; }
 
-    /* DEVICE MOCKUP FRAME */
-    .device-frame {
+    /* REAL DEVICE EVIDENCE STAGE (MOMENT 2) */
+    .device {
       margin: 0;
-      background: #0b101d;
+      background: #0d1018;
       border: 1px solid var(--border-strong);
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
-    .device-bar {
+    .device-chrome {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 8px 12px;
-      background: #151e31;
+      background: var(--surface-2);
       border-bottom: 1px solid var(--border);
-      font-size: 10.5px;
-      color: var(--muted);
     }
-    .dots { display: inline-flex; gap: 4px; }
-    .dots i { width: 7px; height: 7px; border-radius: 999px; background: #334155; display: block; }
-    .device-url {
+    .chrome-dots { display: inline-flex; gap: 5px; flex-shrink: 0; }
+    .chrome-dots span { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+    .chrome-url {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: #94a3b8;
+      font-size: 11px;
+      color: var(--text-3);
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
     }
-    .zoom-hint {
-      font-size: 10px;
-      font-weight: 600;
-      color: #818cf8;
-      white-space: nowrap;
+    .chrome-zoom {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: 0;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      transition: color 150ms var(--ease);
     }
-    .shot-btn {
+    .chrome-zoom:hover { color: var(--text-1); }
+    .device-screen {
       display: block;
       width: 100%;
       padding: 0;
       border: 0;
-      background: #020617;
+      background: #05070b;
       cursor: zoom-in;
-      overflow: hidden;
     }
-    .shot-btn img {
-      width: 100%;
-      display: block;
-      transition: transform 0.25s ease;
-    }
-    .shot-btn:hover img { transform: scale(1.02); }
-    .device-frame figcaption {
-      padding: 9px 12px;
-      font-size: 11px;
-      color: var(--muted);
+    .device-screen img { display: block; width: 100%; height: auto; }
+    .device-cap {
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-3);
       text-align: center;
       border-top: 1px solid var(--border);
-      background: #0f1626;
     }
 
-    /* FOOTER */
+    /* DEVELOPER HANDOFF CHECKLIST */
+    .checklist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px 20px;
+    }
+    .check-row {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 14px 0;
+    }
+    .check-row + .check-row { border-top: 1px solid var(--border); }
+    .check-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--text-3);
+      padding-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .check-fix { font-size: 14px; font-weight: 500; color: var(--text-1); }
+    .check-ref { font-size: 12.5px; color: var(--text-3); margin-top: 2px; }
+    .check-effort {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-2);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    /* QUIET FOOTER */
     .footer {
-      margin-top: 28px;
-      background: linear-gradient(180deg, #111827, #0d1322);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 22px 26px;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
     }
-    .footer-author { font-size: 14px; color: var(--soft); }
-    .footer-author strong { color: #fff; }
-    .footer-author a { color: #818cf8; text-decoration: none; font-weight: 600; }
-    .footer-author a:hover { text-decoration: underline; }
-    .footer-note { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
-    .footer-cta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .contact-pill {
+    .footer-bio { font-size: 14px; color: var(--text-1); font-weight: 500; }
+    .footer-bio a { color: var(--accent); text-decoration: none; }
+    .footer-bio a:hover { text-decoration: underline; }
+    .footer-sub { font-size: 13px; color: var(--text-3); margin-top: 4px; max-width: 560px; }
+    .footer-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
+      gap: 7px;
+      background: var(--text-1);
+      color: var(--bg);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
       text-decoration: none;
-      border: 1px solid;
-      transition: all 0.15s ease;
+      transition: opacity 150ms var(--ease);
     }
-    .contact-pill.viber {
-      background: rgba(168, 85, 247, 0.14);
-      border-color: rgba(168, 85, 247, 0.35);
-      color: #d8b4fe;
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      color: var(--text-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 150ms var(--ease);
     }
-    .contact-pill.viber:hover { background: rgba(168, 85, 247, 0.24); }
-    .contact-pill.wa {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-    }
-    .contact-pill.wa:hover { background: rgba(16, 185, 129, 0.24); }
+    .btn-secondary:hover { background: var(--surface-2); }
 
     /* LIGHTBOX */
     .lightbox {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(2, 6, 23, 0.9);
-      backdrop-filter: blur(8px);
+      background: rgba(6, 8, 12, 0.92);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
     }
     .lightbox.open { display: flex; }
     .lightbox-inner {
@@ -589,115 +801,137 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
     .lightbox img {
       max-width: 100%;
       max-height: 82vh;
-      border-radius: 12px;
+      border-radius: 10px;
       border: 1px solid var(--border-strong);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
-    .lightbox-cap { font-size: 12px; color: #cbd5e1; }
+    .lightbox-cap { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-2); }
     .lightbox-close {
       position: fixed;
-      top: 18px;
+      top: 20px;
       right: 20px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
       width: 36px;
       height: 36px;
-      font-size: 18px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    @media (max-width: 820px) {
-      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .finding-card.has-shot { grid-template-columns: 1fr; }
-      .detail-grid { grid-template-columns: 1fr; }
-      .hero, .card { padding: 20px; }
-      .hero h1 { font-size: 24px; }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 24px; }
+      .finding-split { grid-template-columns: 1fr; gap: 24px; }
+      .two-notes { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; }
+      .page { padding: 24px 16px 64px; }
+      .finding { padding: 20px; }
+      .nav-date { display: none; }
     }
 
     @media print {
-      .topbar, .lightbox, .zoom-hint, .footer-cta { display: none !important; }
-      body { background: #fff !important; color: #0f172a !important; }
-      .hero, .card, .footer, .kpi, .evidence-strip, .mini-box, .device-frame {
-        background: #fff !important;
-        color: #0f172a !important;
-        border-color: #cbd5e1 !important;
-        box-shadow: none !important;
+      .nav, .lightbox, .chrome-zoom, .footer-actions { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+      .diag-panel, .strengths-box, .finding, .checklist-card, .obs-block, .device {
+        background: #ffffff !important;
+        border-color: #d1d5db !important;
         break-inside: avoid;
       }
-      .hero h1, .finding-card h2, .strength-item h3, .kpi-val, .footer-author strong { color: #0f172a !important; }
-      .hero-sub, .finding-desc, .strength-item p, .mini-box p, .ev-text, .footer-author { color: #334155 !important; }
-      .wrap { margin: 0; padding: 0; max-width: 100%; }
+      .hero h1, .finding h2, .meta-val, .diag-name, .strength-title, .check-fix, .obs-val, .footer-bio { color: #111827 !important; }
+      .hero-lead, .finding-body, .note-col p, .strength-desc, .diag-note, .meta-label { color: #4b5563 !important; }
+      .page { max-width: 100%; padding: 0; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-lockup">
-        <div class="brand-badge">P</div>
-        <div class="brand-text">Lična beleška za <strong>${esc(store.name)}</strong></div>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a class="nav-brand" href="https://potvrdio.online" target="_blank" rel="noopener">
+          ${ICONS.brandMark}
+          <span>Potvrdio</span>
+        </a>
+        <span class="nav-sep">/</span>
+        <span class="nav-store">${esc(store.name)}</span>
       </div>
-      <div class="top-actions">
-        <button class="btn-pdf" onclick="window.print()">Sačuvaj kao PDF</button>
+      <div class="nav-actions">
+        <span class="nav-date">${esc(dateStr)}</span>
+        <button type="button" class="btn-ghost" onclick="window.print()">
+          ${ICONS.printer}
+          <span>Sačuvaj PDF</span>
+        </button>
       </div>
     </div>
-  </header>
+  </nav>
 
-  <main class="wrap">
-    <section class="hero">
-      <div class="eyebrow">✦ Pregled mobilnog iskustva i checkout-a</div>
-      <h1>${esc(store.name)}</h1>
-      <p class="hero-sub">
-        Prošao sam kroz vaš sajt sa mobilnog telefona kao običan kupac, od izbora proizvoda do koraka za naručivanje. Ispod su kratke, konkretne beleške sa snimcima ekrana koje mogu odmah da pomognu oko konverzije i isporuke.
-      </p>
-      <div class="kpi-strip">
-        <div class="kpi">
-          <div class="kpi-label">Pregledani sajt</div>
-          <div class="kpi-val"><a href="${esc(store.website)}" target="_blank" rel="noopener">${esc(cleanDomain)}</a></div>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <div class="hero-kicker">
+          <span class="dot" aria-hidden="true"></span>
+          <span>Pregled mobilnog checkout-a i isporuke</span>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Konkretni nalazi</div>
-          <div class="kpi-val">${findings.length} stavke${highCount ? ` (${highCount} prioritet)` : ''}</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Datum pregleda</div>
-          <div class="kpi-val">${esc(dateStr)}</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Vreme čitanja</div>
-          <div class="kpi-val">~1 minut</div>
+        <h1>${esc(store.name)}</h1>
+        <p class="hero-lead">
+          Prošao sam kroz vaš sajt sa mobilnog telefona kao običan kupac, od izbora proizvoda do naplate. Ispod su konkretne beleške sa snimcima ekrana koje možete odmah da prosledite osobi koja održava sajt.
+        </p>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <span class="meta-label">Sajt</span>
+            <span class="meta-val"><a href="${esc(store.website)}" target="_blank" rel="noopener">${esc(cleanDomain)} ${ICONS.external}</a></span>
+          </div>
+          ${testedProduct ? `
+            <div class="meta-item">
+              <span class="meta-label">Testirani artikal</span>
+              <span class="meta-val">${esc(testedProduct.slice(0, 42))}</span>
+            </div>
+          ` : ''}
+          <div class="meta-item">
+            <span class="meta-label">Nalazi</span>
+            <span class="meta-val">${findings.length} stavke${highCount ? ` · ${highCount} prioritet` : ''}</span>
+          </div>
         </div>
       </div>
-    </section>
+
+      ${diagHtml}
+    </header>
 
     ${strengthsHtml}
-    ${findingsHtml}
+
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      ${findingsHtml}
+    </section>
+
+    ${checklistHtml}
 
     <footer class="footer">
       <div>
-        <div class="footer-author">
-          Pripremio <strong>Atil Bilge Orum</strong> · <a href="https://potvrdio.online" target="_blank" rel="noopener">potvrdio.online</a> · Novi Sad
+        <div class="footer-bio">
+          Pripremio Atil Bilge Orum · <a href="https://potvrdio.online" target="_blank" rel="noopener">potvrdio.online</a> · Novi Sad
         </div>
-        <div class="footer-note">
-          Potpuno besplatna beleška, bez ikakve obaveze. Ako želite da pojasnim bilo koju stavku ili prosledim detalje vašem programeru, slobodno se javite.
+        <div class="footer-sub">
+          Besplatna lična beleška, bez ikakve obaveze. Ako želite kratko pojašnjenje za bilo koju tačku, slobodno odgovorite na mejl ili poruku.
         </div>
       </div>
-      <div class="footer-cta">
-        <a class="contact-pill viber" href="viber://chat?number=%2B381616036556">Viber · +381 61 603 6556</a>
-        <a class="contact-pill wa" href="https://wa.me/381616036556" target="_blank" rel="noopener">WhatsApp</a>
+      <div class="footer-actions">
+        <a class="btn-primary" href="viber://chat?number=%2B381616036556">
+          ${ICONS.phone}
+          <span>Viber · +381 61 603 6556</span>
+        </a>
+        <a class="btn-secondary" href="https://wa.me/381616036556" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </footer>
   </main>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
-    <button class="lightbox-close" id="lightboxClose" aria-label="Zatvori">×</button>
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Zatvori">${ICONS.x}</button>
     <div class="lightbox-inner">
       <img id="lightboxImg" src="" alt="" />
       <div class="lightbox-cap" id="lightboxCap"></div>
