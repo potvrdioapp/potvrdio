@@ -21,7 +21,7 @@ const ICONS = {
   zoom: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>',
   printer: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   phone: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
-  brandMark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C7.03 3 3 6.58 3 11c0 2.18.98 4.16 2.57 5.6L4.5 21l4.74-1.66c.88.24 1.8.36 2.76.36 4.97 0 9-3.58 9-8s-4.03-8.7-9-8.7Z" stroke="#f3f4f6" stroke-width="1.75" stroke-linejoin="round"/><path d="M8.5 11.4 10.9 13.8 15.8 8.9" stroke="#22af75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  brandMark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C7.03 3 3 6.58 3 11c0 2.18.98 4.16 2.57 5.6L4.5 21l4.74-1.66c.88.24 1.8.36 2.76.36 4.97 0 9-3.58 9-8s-4.03-8.7-9-8.7Z" stroke="#361f6f" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 11.4 10.9 13.8 15.8 8.9" stroke="#16a34a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 
 function buildDiagnostics(crawl, findings) {
@@ -108,7 +108,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
   const testedProduct = crawl?.productTested?.title || null;
 
   const { rows: diagRows, score } = buildDiagnostics(crawl, findings);
-  const scoreColor = score >= 75 ? '#22af75' : (score >= 58 ? '#f59e0b' : '#f43f5e');
+  const scoreColor = score >= 75 ? '#15803d' : (score >= 58 ? '#b45309' : '#be123c');
   const scoreLabel = score >= 75 ? 'Dobra osnova, sitne korekcije' : (score >= 58 ? 'Jasan prostor za rast konverzije' : 'Prioritetne prepreke na naplati');
 
   const getImgSrc = (key) => {
@@ -270,17 +270,17 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #12151e;
-      --surface-2: #171b26;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text-1: #f3f4f6;
-      --text-2: #9ca3af;
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --surface-2: #f1f2ee;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text-1: #111827;
+      --text-2: #4b5563;
       --text-3: #6b7280;
-      --accent: #22af75;
-      --warn: #f59e0b;
-      --danger: #f43f5e;
+      --accent: #15803d;
+      --warn: #b45309;
+      --danger: #be123c;
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
@@ -301,7 +301,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 13, 18, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -327,7 +327,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       color: var(--text-1);
       text-decoration: none;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       letter-spacing: -0.01em;
     }
     .nav-sep { color: var(--text-3); font-size: 13px; }
@@ -360,7 +360,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       cursor: pointer;
       transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
     }
-    .btn-ghost:hover { background: var(--surface-2); border-color: rgba(255, 255, 255, 0.24); }
+    .btn-ghost:hover { background: var(--surface-2); border-color: rgba(15, 23, 42, 0.28); }
     .btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     /* PAGE SHELL */
@@ -439,6 +439,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .diag-score-row {
       display: flex;
@@ -458,9 +459,9 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     }
     .diag-score-num small { font-size: 13px; color: var(--text-3); margin-left: 2px; }
     .score-track {
-      height: 4px;
+      height: 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(15, 23, 42, 0.08);
       overflow: hidden;
       margin-bottom: 16px;
     }
@@ -522,6 +523,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 8px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .strength-row {
       display: flex;
@@ -551,6 +553,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 28px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .finding-split {
       display: grid;
@@ -588,13 +591,13 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       border: 1px solid;
     }
     .sev-high {
-      color: #fda4af;
-      background: rgba(244, 63, 94, 0.1);
-      border-color: rgba(244, 63, 94, 0.25);
+      color: #be123c;
+      background: #fff1f2;
+      border-color: #fecdd3;
     }
     .sev-med {
       color: var(--text-2);
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--surface-2);
       border-color: var(--border);
     }
 
@@ -634,7 +637,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       padding-top: 16px;
       border-top: 1px solid var(--border);
     }
-    .note-title { font-size: 12.5px; font-weight: 500; margin-bottom: 6px; }
+    .note-title { font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
     .note-impact { color: var(--warn); }
     .note-fix { color: var(--accent); }
     .note-col p { margin: 0; font-size: 13.5px; color: var(--text-2); line-height: 1.55; }
@@ -642,10 +645,11 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     /* REAL DEVICE EVIDENCE STAGE (MOMENT 2) */
     .device {
       margin: 0;
-      background: #0d1018;
+      background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 14px;
       overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
     .device-chrome {
       display: flex;
@@ -657,7 +661,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       border-bottom: 1px solid var(--border);
     }
     .chrome-dots { display: inline-flex; gap: 5px; flex-shrink: 0; }
-    .chrome-dots span { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+    .chrome-dots span { width: 7px; height: 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.16); }
     .chrome-url {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -688,7 +692,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       width: 100%;
       padding: 0;
       border: 0;
-      background: #05070b;
+      background: #ffffff;
       cursor: zoom-in;
     }
     .device-screen img { display: block; width: 100%; height: auto; }
@@ -698,6 +702,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       font-size: 11.5px;
       color: var(--text-3);
       text-align: center;
+      background: var(--surface-2);
       border-top: 1px solid var(--border);
     }
 
@@ -707,6 +712,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 4px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .check-row {
       display: grid;
@@ -748,7 +754,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       gap: 20px;
     }
     .footer-bio { font-size: 14px; color: var(--text-1); font-weight: 500; }
-    .footer-bio a { color: var(--accent); text-decoration: none; }
+    .footer-bio a { color: var(--accent); text-decoration: none; font-weight: 600; }
     .footer-bio a:hover { text-decoration: underline; }
     .footer-sub { font-size: 13px; color: var(--text-3); margin-top: 4px; max-width: 560px; }
     .footer-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -756,17 +762,17 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: var(--text-1);
-      color: var(--bg);
+      background: #111827;
+      color: #ffffff;
       border: 1px solid transparent;
       border-radius: 8px;
       padding: 8px 14px;
       font-size: 13px;
       font-weight: 500;
       text-decoration: none;
-      transition: opacity 150ms var(--ease);
+      transition: background-color 150ms var(--ease);
     }
-    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:hover { background: #1f2937; }
     .btn-secondary {
       display: inline-flex;
       align-items: center;
@@ -788,7 +794,8 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(6, 8, 12, 0.92);
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -807,9 +814,10 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       max-width: 100%;
       max-height: 82vh;
       border-radius: 10px;
-      border: 1px solid var(--border-strong);
+      background: #fff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
     }
-    .lightbox-cap { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-2); }
+    .lightbox-cap { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #e2e8f0; }
     .lightbox-close {
       position: fixed;
       top: 20px;
@@ -817,9 +825,9 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       width: 36px;
       height: 36px;
       border-radius: 8px;
-      background: var(--surface);
+      background: #ffffff;
       border: 1px solid var(--border-strong);
-      color: var(--text-1);
+      color: #111827;
       display: flex;
       align-items: center;
       justify-content: center;
