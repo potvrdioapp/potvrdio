@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -763,10 +750,10 @@
   
 
     
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding finding-split-mobile" id="nalaz-1">
         
-        <article class="finding finding-split-mobile" id="nalaz-1">
-          
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -777,13 +764,6 @@
 
         <h2>Ikonica lupe preklapa tekst &quot;Sledeći proizvod&quot;, a naziv, cena i korpa su van prvog ekrana</h2>
         <p class="finding-body">Na mobilnoj stranici proizvoda (390x844, npr. As Method hranilica 45gr - 131 RSD) dugme za zum (lupa) leži direktno preko teksta &quot;Sledeći proizvod&quot;, dok visoka slika i 4 sličice guraju čak i naslov proizvoda, cenu i dugme &quot;Dodaj u korpu&quot; ispod donje ivice ekrana.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Mobilni snimak stranice proizvoda (390x844): lupa zaklanja &quot;Sledeći proizv...&quot;; ispod galerije se jedva vidi gornja polovina naslova, bez cene i CTA.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -797,8 +777,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">asribolov.rs</div>
@@ -809,15 +789,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_product.png" alt="Mobilna stranica proizvoda · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna stranica proizvoda · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding finding-split-mobile" id="nalaz-2">
-          
+      </article>
+    
+      <article class="finding " id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -828,13 +807,6 @@
 
         <h2>Nedostaje Meta Pixel za remarketing na Facebook/Instagramu</h2>
         <p class="finding-body">Na sajtu je aktivan Google Analytics (GA4), ali Meta Pixel nije detektovan u kodu.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Tehnička provera: hasGA4 = true, hasMetaPixel = false.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -848,44 +820,21 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">asribolov.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
-          <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
-        </button>
-        <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
-      </figure>
-    </div>
-        </article>
-      
-        <article class="finding " id="nalaz-3">
-          
+        
+      </article>
+    
+      <article class="finding " id="nalaz-3">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">03</span>
           <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
           <span class="sev-tag sev-med">Brzo poboljšanje</span>
-          <button type="button" class="ref-shot-btn" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Pogledaj snimak</span></button>
+          
         </div>
 
         <h2>AKS isporuka (besplatna preko 6.000 RSD) + upozorenje za nepreuzete pakete</h2>
         <p class="finding-body">Na stranici dostave stoji AKS kurir, besplatna dostava preko 6.000 RSD, a u uslovima povrata već postoji napomena oko nepreuzetih paketa. Kod štapova za pecanje (dugačke gabaritne tube) povrat paketa je posebno skup.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Shipping: AKS; About: besplatna dostava preko 6.000 RSD; Returns: hasReturnWarningText = true.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -899,11 +848,11 @@
         </div>
       </div>
     
-          
-        </article>
-      
-      </section>
+        
+      </article>
     
+    </section>
+  
 
     
     <section class="section">

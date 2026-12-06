@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -776,10 +763,10 @@
   
 
     
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding finding-split-mobile" id="nalaz-1">
         
-        <article class="finding finding-split-mobile" id="nalaz-1">
-          
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -790,13 +777,6 @@
 
         <h2>Plutajuće dugme &quot;AI savetnik za ljubimce&quot; preklapa naslove proizvoda na mobilnom</h2>
         <p class="finding-body">Na ekranu širine 390px plutajući widget u donjem desnom uglu stoji tačno preko naslova sekcije &quot;Za koga kupujete?&quot; na početnoj, a na stranici Akcija prekriva naziv i cenu desnog proizvoda (npr. Advance Dog Medium 18kg).</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Vizuelni nalaz na mobilnom snimku (390x844): zeleni/plavi badge &quot;AI savetnik za ljubimce&quot; preklapa tekst kartice proizvoda iznad donje trake.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -810,8 +790,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">petzooshop.rs</div>
@@ -822,15 +802,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_product.png" alt="Mobilna stranica proizvoda · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna stranica proizvoda · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding finding-split-mobile" id="nalaz-2">
-          
+      </article>
+    
+      <article class="finding finding-split-mobile" id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -841,13 +820,6 @@
 
         <h2>Tekst u polju za pretragu je odsečen na mobilnom</h2>
         <p class="finding-body">U gornjoj traci za pretragu placeholder &quot;Pronađite hranu, opremu ili brend&quot; se prekida usred reči kao &quot;Pronađite hranu, opremu ili bren&quot;, što na malom ekranu deluje nedovršeno.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Mobilna početna (390px): placeholder pretrage skraćen na &quot;...ili bren&quot;.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -861,8 +833,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">petzooshop.rs</div>
@@ -873,15 +845,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding " id="nalaz-3">
-          
+      </article>
+    
+      <article class="finding " id="nalaz-3">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">03</span>
@@ -892,13 +863,6 @@
 
         <h2>Širok rok isporuke (2 do 10 radnih dana) + teški džakovi od 15-18 kg</h2>
         <p class="finding-body">Na stranici &quot;Kako kupovati&quot; stoji rok isporuke od 2 do 10 radnih dana preko BEX-a, dok u ponudi imate teške džakove od 15+3 kg sa besplatnom dostavom preko 6.000 din. Kod dužeg čekanja na pouzeću kupci često zaborave porudžbinu ili nisu kod kuće kada kurir stigne.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Stranica /kako-kupovati/: &quot;Rok isporuke je od 2 do 10 radnih dana&quot; + BEX + Advance 15+3kg džakovi.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -912,11 +876,11 @@
         </div>
       </div>
     
-          
-        </article>
-      
-      </section>
+        
+      </article>
     
+    </section>
+  
 
     
     <section class="section">

@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -801,10 +788,10 @@
   
 
     
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding finding-split-mobile" id="nalaz-1">
         
-        <article class="finding finding-split-mobile" id="nalaz-1">
-          
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -815,13 +802,6 @@
 
         <h2>Bočni Viber/Telefon widget prekriva polja za adresu na mobilnom checkout-u</h2>
         <p class="finding-body">Na mobilnom prikazu naplate (390px) lepljiva crno-ljubičasto-crvena traka sa leve strane (strelica, Viber, telefon) leži direktno preko naziva i početka polja &quot;Država / Region *&quot; i &quot;Ulica i kućni broj *&quot;.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Mobilni snimak checkout-a (390px): widget sa leve strane zaklanja tekst u &quot;...ava / Region&quot; i &quot;...a i kućni broj&quot;.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -835,8 +815,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">ljuba.rs</div>
@@ -847,15 +827,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding " id="nalaz-2">
-          
+      </article>
+    
+      <article class="finding " id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -866,13 +845,6 @@
 
         <h2>Opciona polja imaju oznaku &quot;(*)&quot; koja liči na obaveznu zvezdicu + 18 polja na formi</h2>
         <p class="finding-body">Na checkout-u obavezna polja imaju crvenu zvezdicu &quot;*&quot;, dok opciona polja (PIB, Okrug, Adresa e-pošte, Napomene) imaju sivu oznaku &quot;(*)&quot;, što zbunjuje kupce. Takođe, dugačak opis za PIB i nepotrebna polja Država/Okrug guraju polje Telefon van prvog ekrana.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM: 18 vidljivih polja; &quot;PIB - Obavezno unesite... (*)&quot; i &quot;Okrug (*)&quot; na vrhu mobilne forme.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -886,11 +858,11 @@
         </div>
       </div>
     
-          
-        </article>
-      
-        <article class="finding finding-split-desktop" id="nalaz-3">
-          
+        
+      </article>
+    
+      <article class="finding finding-split-desktop" id="nalaz-3">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">03</span>
@@ -901,13 +873,6 @@
 
         <h2>Mašine od 48.000+ RSD idu podrazumevano na pouzeće bez posebnog polja za stan/ulaz i potvrde</h2>
         <p class="finding-body">Testirano sa Traktor kosačicom Villager VT 1005 HD (48.999 RSD): podrazumevani način plaćanja je &quot;Plaćanje pouzećem&quot;, dostava piše &quot;Po dogovoru&quot;, a nema odvojenog polja za stan/ulaz ni automatske potvrde adrese pre slanja.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM: Traktor kosačica 48.999 RSD, COD = default, shipping = [&quot;Lično preuzimanje u radnji&quot;, &quot;Po dogovoru&quot;], aptField = false.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -921,8 +886,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-desktop ">
+        <div class="finding-stage">
+      <figure class="device device-desktop">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">ljuba.rs</div>
@@ -933,15 +898,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak ekrana">
           <img src="./desktop_checkout.png" alt="Desktop checkout · 1366px" loading="lazy" />
-          
         </button>
         <figcaption class="device-cap">Desktop checkout · 1366px</figcaption>
       </figure>
     </div>
-        </article>
-      
-      </section>
+      </article>
     
+    </section>
+  
 
     
     <section class="section">

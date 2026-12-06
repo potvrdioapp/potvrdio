@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -801,10 +788,10 @@
   
 
     
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding finding-split-desktop" id="nalaz-1">
         
-        <article class="finding finding-split-desktop" id="nalaz-1">
-          
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -815,13 +802,6 @@
 
         <h2>Podrazumevano plaćanje je uplata na račun umesto pouzeća + slovna greška &quot;kurirskm službama&quot;</h2>
         <p class="finding-body">Testirano sa &quot;AS Iberian Ancestral Grassland Psi&quot; (8.690 рсд): na checkout-u je automatski izabrano &quot;Uplatom na naš bankovni račun&quot; umesto &quot;Plaćanje prilikom isporuke&quot;, a u opisu dostave stoji slovna greška &quot;Isporuka kurirskm službama&quot; (fali slovo i) bez prikazane cene dostave.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM: payments = [&quot;[DEF] Uplatom na naš bankovni račun&quot;, &quot;Plaćanje prilikom isporuke&quot;]; typo &quot;kurirskm službama&quot;.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -835,8 +815,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-desktop ">
+        <div class="finding-stage">
+      <figure class="device device-desktop">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">perbipharm.rs</div>
@@ -847,15 +827,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak ekrana">
           <img src="./desktop_checkout.png" alt="Desktop checkout · 1366px" loading="lazy" />
-          
         </button>
         <figcaption class="device-cap">Desktop checkout · 1366px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding finding-split-mobile" id="nalaz-2">
-          
+      </article>
+    
+      <article class="finding finding-split-mobile" id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -866,13 +845,6 @@
 
         <h2>19 polja na mobilnom checkout-u + Okrug zakucan na &quot;Beograd&quot; + cookie baner i reCAPTCHA prekrivaju dno</h2>
         <p class="finding-body">Na mobilnom ekranu (390px) forma ima 19 vidljivih polja (uključujući Naziv kompanije, Državu i Okrug unapred podešen na &quot;Beograd&quot; za sve kupce u Srbiji), a veliki cookie baner i reCAPTCHA bedž zauzimaju donju četvrtinu ekrana.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Mobilni snimak /checkout/ (390px): Okrug = &quot;Beograd&quot;; cookie baner + reCAPTCHA na dnu; homeLoadMs = 5345 ms.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -886,8 +858,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">perbipharm.rs</div>
@@ -898,15 +870,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding " id="nalaz-3">
-          
+      </article>
+    
+      <article class="finding " id="nalaz-3">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">03</span>
@@ -917,13 +888,6 @@
 
         <h2>Upozorenje za nepreuzete pakete (BEX/AKS) + polje Telefon prihvata slova za hranu od 8.690 RSD</h2>
         <p class="finding-body">Na stranici dostave već postoji upozorenje oko nepreuzetih paketa (BEX/AKS), dok polje Telefon na checkout-u prihvata i slova (&quot;abc123&quot;) bez format provere.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Shipping: BEX/AKS + retWarn = true; phoneTest.acceptedLetters = true.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -937,11 +901,11 @@
         </div>
       </div>
     
-          
-        </article>
-      
-      </section>
+        
+      </article>
     
+    </section>
+  
 
     
     <section class="section">

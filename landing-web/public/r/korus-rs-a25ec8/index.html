@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -790,10 +777,10 @@
   
 
     
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding " id="nalaz-1">
         
-        <article class="finding finding-split-desktop" id="nalaz-1">
-          
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -804,13 +791,6 @@
 
         <h2>Na sajtu nisu povezani ni Google Analytics (GA4) ni Meta Pixel + nejasna opcija transporta na checkout-u</h2>
         <p class="finding-body">Na korus.rs trenutno nema ni GA4 ni Meta Pixela. Takođe, testirano sa &quot;MACtac WallWrap&quot; (49.300 RSD): na naplati kupac bira između &quot;Bez uključenih troškova transporta i otkupa&quot; i &quot;Uključite troškove transporta i otkupa: RSD 790,00&quot;, što deluje kao da kupac može sam da isključi trošak dostave.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Tehnička provera: hasGA4 = false, hasMetaPixel = false; shipping = [&quot;Bez uključenih troškova...&quot;, &quot;Uključite troškove...: RSD 790,00&quot;].</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -824,27 +804,11 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-desktop ">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">korus.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak ekrana">
-          <img src="./desktop_checkout.png" alt="Desktop checkout · 1366px" loading="lazy" />
-          
-        </button>
-        <figcaption class="device-cap">Desktop checkout · 1366px</figcaption>
-      </figure>
-    </div>
-        </article>
-      
-        <article class="finding finding-split-mobile" id="nalaz-2">
-          
+        
+      </article>
+    
+      <article class="finding finding-split-mobile" id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -855,13 +819,6 @@
 
         <h2>Okrug je unapred podešen na &quot;Beograd&quot;, placeholder za stan je odsečen, a početna se učitava 5 s</h2>
         <p class="finding-body">Na mobilnom checkout-u (390px) &quot;Region / okrug (opciono)&quot; automatski stoji na &quot;Beograd&quot; za sve kupce u Srbiji, tekst u polju za stan/lokal se seče (&quot;...itd. (ni&quot;), a zbog Države/Okruga polje Telefon pada na samu donju ivicu ekrana.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Mobilni snimak checkout-a (390px): Region = &quot;Beograd&quot;; truncated placeholder &quot;(ni&quot;; homeLoadMs = 5001 ms.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -875,8 +832,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">korus.rs</div>
@@ -887,15 +844,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding " id="nalaz-3">
-          
+      </article>
+    
+      <article class="finding " id="nalaz-3">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">03</span>
@@ -906,13 +862,6 @@
 
         <h2>Rolne folije od 49.300 RSD idu podrazumevano na pouzeće (DExpress) bez validacije telefona</h2>
         <p class="finding-body">Plaćanje pouzećem je podrazumevana opcija čak i za rolne od 49.300 RSD, dok polje Telefon prihvata i slova (&quot;abc123&quot;) bez format provere.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM: MACtac WallWrap 49.300 RSD, COD = default, DExpress, phoneTest.acceptedLetters = true.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -926,11 +875,11 @@
         </div>
       </div>
     
-          
-        </article>
-      
-      </section>
+        
+      </article>
     
+    </section>
+  
 
     
     <section class="section">

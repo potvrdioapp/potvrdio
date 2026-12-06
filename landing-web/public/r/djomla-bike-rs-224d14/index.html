@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -801,10 +788,10 @@
   
 
     
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding finding-split-desktop" id="nalaz-1">
         
-        <article class="finding finding-split-desktop" id="nalaz-1">
-          
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -815,13 +802,6 @@
 
         <h2>Podrazumevani način plaćanja na checkout-u je na engleskom: &quot;Check payments&quot;</h2>
         <p class="finding-body">Kada kupac ubaci bicikl u korpu (testirano sa BICIKL BMX 18 - 7.919 RSD) i ode na naplatu, prva i automatski izabrana opcija plaćanja je &quot;Check payments&quot; (američki papirni čekovi, podrazumevana WooCommerce opcija koja je ostala uključena), tek ispod nje je &quot;Plaćanje pouzećem&quot;.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM: payments = [&quot;[DEF] Check payments&quot;, &quot;Plaćanje pouzećem&quot;].</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -835,8 +815,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-desktop ">
+        <div class="finding-stage">
+      <figure class="device device-desktop">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">djomla-bike.rs</div>
@@ -847,15 +827,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak ekrana">
           <img src="./desktop_checkout.png" alt="Desktop checkout · 1366px" loading="lazy" />
-          
         </button>
         <figcaption class="device-cap">Desktop checkout · 1366px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding finding-split-mobile" id="nalaz-2">
-          
+      </article>
+    
+      <article class="finding finding-split-mobile" id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -866,13 +845,6 @@
 
         <h2>Otvorena dupla adresa (26 vidljivih polja / 14 obaveznih) + Okrug zakucan na &quot;Morava&quot;</h2>
         <p class="finding-body">Na mobilnom checkout-u je opcija za drugu adresu isporuke unapred otvorena, pa kupac vidi čak 26 polja (Ime, Prezime, Ulica, Grad, Poštanski broj se traže DVA PUTA). Uz to, &quot;Okrug (opciono)&quot; je unapred podešen na &quot;Morava&quot; za sve kupce u Srbiji, a početna se učitava 8,2 sekunde.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM + mobilni snimak: 26 vidljivih / 14 obaveznih polja; Okrug = &quot;Morava&quot;; homeLoadMs = 8179 ms; shipping pokazuje i &quot;Besplatna isporuka&quot; i &quot;Fiksna cena: 650,00 RSD&quot; istovremeno.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -886,8 +858,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">djomla-bike.rs</div>
@@ -898,15 +870,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding " id="nalaz-3">
-          
+      </article>
+    
+      <article class="finding " id="nalaz-3">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">03</span>
@@ -917,13 +888,6 @@
 
         <h2>Bez validacije telefona + gabaritne kutije bicikala na pouzeću (i bez GA4/Pixela)</h2>
         <p class="finding-body">Polje Telefon prihvata i slova bez provere formata, a na sajtu nisu detektovani ni Google Analytics ni Meta Pixel. Kod slanja bicikala iz Čačka u velikim kutijama svaki nepreuzet paket znači skupu povratnu poštarinu.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM test: Telefon prihvatio &quot;abc123&quot; (acceptedLetters: true); hasGA4 = false, hasMetaPixel = false.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -937,11 +901,11 @@
         </div>
       </div>
     
-          
-        </article>
-      
-      </section>
+        
+      </article>
     
+    </section>
+  
 
     
     <section class="section">

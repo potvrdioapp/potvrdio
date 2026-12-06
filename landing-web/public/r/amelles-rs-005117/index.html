@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -801,10 +788,10 @@
   
 
     
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding finding-split-desktop" id="nalaz-1">
         
-        <article class="finding finding-split-desktop" id="nalaz-1">
-          
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -815,13 +802,6 @@
 
         <h2>Konfuzija na naplati: u dostavi piše &quot;Plaćanje po preuzimanju&quot;, a ispod stoji samo &quot;Uplatnica&quot;</h2>
         <p class="finding-body">Testirano sa Bioceluloznom maskom za lice (5.700 DIN): među opcijama dostave stoje &quot;Plaćanje po preuzimanju na kućnoj adresi: 540 DIN&quot; i &quot;u pošti: 420 DIN&quot;, ali u sekciji načina plaćanja ispod toga jedina prikazana opcija je &quot;Uplatnica&quot;.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM: shipping = [&quot;Plaćanje po preuzimanju na kućnoj adresi: 540.00 DIN&quot;, ...]; payments = [&quot;[DEF] Uplatnica&quot;].</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -835,8 +815,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-desktop ">
+        <div class="finding-stage">
+      <figure class="device device-desktop">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">amelles.rs</div>
@@ -847,15 +827,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak ekrana">
           <img src="./desktop_checkout.png" alt="Desktop checkout · 1366px" loading="lazy" />
-          
         </button>
         <figcaption class="device-cap">Desktop checkout · 1366px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding finding-split-mobile" id="nalaz-2">
-          
+      </article>
+    
+      <article class="finding finding-split-mobile" id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -866,13 +845,6 @@
 
         <h2>Dugme za jezik (&quot;🇷🇸 SR &gt;&quot;) preklapa polje &quot;Poštanski broj *&quot; + 20 polja na telefonu</h2>
         <p class="finding-body">Na mobilnom checkout-u (390px) plutajući prekidač za jezik u donjem desnom uglu stoji direktno preko desne strane polja &quot;Poštanski broj *&quot;. Takođe, forma ima 20 vidljivih polja (uključujući Naziv kompanije, Državu i Okrug unapred podešen na &quot;Beograd&quot;), pa polje Telefon pada van prvog ekrana.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Mobilni snimak /checkout/ (390px): dugme &quot;SR &gt;&quot; preko polja Poštanski broj; Okrug = &quot;Beograd&quot;; 20 vidljivih polja.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -886,8 +858,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">amelles.rs</div>
@@ -898,15 +870,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding " id="nalaz-3">
-          
+      </article>
+    
+      <article class="finding " id="nalaz-3">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">03</span>
@@ -917,13 +888,6 @@
 
         <h2>Polje Telefon prihvata slova kod kozmetike od 5.700+ DIN po preuzimanju</h2>
         <p class="finding-body">Polje Telefon nema format proveru ni primer (prihvata &quot;abc123&quot;), pa pogrešno ukucani brojevi prolaze na pošiljke po preuzimanju (540 DIN).</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Checkout DOM test: phoneTest.acceptedLetters = true (pattern: null, placeholder: null).</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -937,11 +901,11 @@
         </div>
       </div>
     
-          
-        </article>
-      
-      </section>
+        
+      </article>
     
+    </section>
+  
 
     
     <section class="section">

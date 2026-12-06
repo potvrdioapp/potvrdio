@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -768,10 +755,10 @@
   
 
     
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding finding-split-mobile" id="nalaz-1">
         
-        <article class="finding finding-split-mobile" id="nalaz-1">
-          
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -782,13 +769,6 @@
 
         <h2>Na mobilnoj stranici proizvoda cena je odsečena na dnu, a dugme za korpu je van ekrana</h2>
         <p class="finding-body">Na telefonu (390x844) za &quot;Album za slike za krštenje zlatna slova&quot; putanja kategorija (3 reda teksta iznad slike) i velika slika guraju cenu (&quot;1.881 RSD - 2.871 RSD&quot;) na samu donju ivicu, dok su izbor varijante, unos imena i dugme za kupovinu ispod preloma.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Mobilni snimak stranice proizvoda (390x844): 3 reda breadcrumbs + cena na dnu ekrana bez CTA dugmeta.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -802,8 +782,8 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
+        <div class="finding-stage">
+      <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">gifts4you.rs</div>
@@ -814,15 +794,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_product.png" alt="Mobilna stranica proizvoda · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna stranica proizvoda · 390px</figcaption>
       </figure>
     </div>
-        </article>
-      
-        <article class="finding finding-split-mobile" id="nalaz-2">
-          
+      </article>
+    
+      <article class="finding " id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -833,13 +812,6 @@
 
         <h2>Nedostaje Meta Pixel za remarketing poklona na Instagramu/Facebooku</h2>
         <p class="finding-body">Na sajtu radi Google Analytics (GA4), ali Meta Pixel nije detektovan u kodu stranice.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Tehnička provera: hasGA4 = true, hasMetaPixel = false.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -853,44 +825,21 @@
         </div>
       </div>
     
-          <div class="finding-stage">
-      <figure class="device device-mobile device-compact">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">gifts4you.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
-          <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
-        </button>
-        <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
-      </figure>
-    </div>
-        </article>
-      
-        <article class="finding " id="nalaz-3">
-          
+        
+      </article>
+    
+      <article class="finding " id="nalaz-3">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">03</span>
           <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
           <span class="sev-tag sev-high">Visok prioritet</span>
-          <button type="button" class="ref-shot-btn" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Pogledaj snimak</span></button>
+          
         </div>
 
         <h2>Personalizovani poklon sa imenom koji se vrati BEX-om ne može da se proda drugom kupcu</h2>
         <p class="finding-body">Proizvodi se izrađuju sa konkretnim imenom i datumom i šalju BEX-om. Kod plaćanja pouzećem jedan nepreuzet paket ne znači samo duplu BEX poštarinu, već i potpuni gubitak materijala i rada jer personalizovani poklon ne može nazad u prodaju.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Personalizovani album sa imenom/datumom + BEX dostava.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -904,11 +853,11 @@
         </div>
       </div>
     
-          
-        </article>
-      
-      </section>
+        
+      </article>
     
+    </section>
+  
 
     
     <section class="section">

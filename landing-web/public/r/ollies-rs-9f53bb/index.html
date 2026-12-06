@@ -313,7 +313,7 @@
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -476,20 +476,7 @@
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -763,11 +750,10 @@
   
 
     
-      <section class="findings-sticky-layout" aria-label="Nalazi pregleda">
-        <div class="findings-stack">
-          
-            <article class="finding" id="nalaz-1">
-              
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      
+      <article class="finding finding-split-mobile" id="nalaz-1">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">01</span>
@@ -778,13 +764,6 @@
 
         <h2>Sporije učitavanje na mobilnom (6,8 s), odsečena gornja traka i bez ikonice pretrage u headeru</h2>
         <p class="finding-body">Na mobilnom ekranu (390x844) početna stranica se učitava oko 6,8 sekundi, u gornjoj maslinastoj traci tekst je isečen sa obe strane (&quot;...a sve porudžbine iznad 10000 rsd. · Plaćanje pouzeće&quot;), a u headeru pored korpe nema ikonice lupe za brzu pretragu proizvoda.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">homeLoadMs = 6771 ms; mobilni snimak početne (390x844): gornji ticker odsečen levo i desno; bez search ikonice.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -798,10 +777,26 @@
         </div>
       </div>
     
-            </article>
-          
-            <article class="finding" id="nalaz-2">
-              
+        <div class="finding-stage">
+      <figure class="device device-mobile">
+        <div class="device-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="chrome-url">ollies.rs</div>
+          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <span>Uvećaj</span>
+          </button>
+        </div>
+        <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
+          <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
+        </button>
+        <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
+      </figure>
+    </div>
+      </article>
+    
+      <article class="finding " id="nalaz-2">
+        
       <div class="finding-content">
         <div class="finding-head">
           <span class="ruler-num">02</span>
@@ -812,13 +807,6 @@
 
         <h2>Ručno pravljena kozmetika od maslinovog ulja na pouzeću (besplatna dostava preko 10.000 RSD)</h2>
         <p class="finding-body">U gornjoj traci jasno nudite plaćanje pouzećem i besplatnu dostavu preko 10.000 RSD. Kod staklenih/uljanih preparata svaki nepreuzet paket znači duplu poštarinu i rizik oštećenja u povratnom transportu.</p>
-
-        
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">Gornja traka: &quot;Besplatna dostava za sve porudžbine iznad 10000 rsd · Plaćanje pouzećem&quot; + Meta Pixel aktivan.</div>
-          </div>
-        
 
         <div class="two-notes">
           <div class="note-col">
@@ -832,30 +820,11 @@
         </div>
       </div>
     
-            </article>
-          
-        </div>
-        <aside class="sticky-stage">
-          
-      <figure class="device device-mobile ">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">ollies.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
-          <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
-          <span class="screen-fade" aria-hidden="true"></span>
-        </button>
-        <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
-      </figure>
+        
+      </article>
     
-        </aside>
-      </section>
-    
+    </section>
+  
 
     
     <section class="section">

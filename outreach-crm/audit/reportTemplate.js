@@ -123,13 +123,13 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     return 'Mobilna početna stranica · 390px';
   };
 
-  const renderDevice = (key, { compact = false } = {}) => {
+  const renderDevice = (key) => {
     const src = getImgSrc(key);
     if (!src) return '';
     const isDesktop = key === 'desktop_checkout';
     const caption = getCaption(key);
     return `
-      <figure class="device ${isDesktop ? 'device-desktop' : 'device-mobile'} ${compact ? 'device-compact' : ''}">
+      <figure class="device ${isDesktop ? 'device-desktop' : 'device-mobile'}">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">${esc(cleanDomain)}</div>
@@ -140,7 +140,6 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
         </div>
         <button type="button" class="device-screen" data-zoom-src="${src}" data-zoom-caption="${esc(caption)}" aria-label="Uvećaj snimak ekrana">
           <img src="${src}" alt="${esc(caption)}" loading="lazy" />
-          ${!isDesktop ? '<span class="screen-fade" aria-hidden="true"></span>' : ''}
         </button>
         <figcaption class="device-cap">${esc(caption)}</figcaption>
       </figure>
@@ -198,11 +197,15 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     </section>
   ` : '';
 
-  // Determine unique valid screenshot keys used by findings
-  const uniqueShotKeys = Array.from(new Set(
-    findings.map(f => f.screenshot_key).filter(k => k && screenshots[k])
-  ));
-  const useStickySingleShot = uniqueShotKeys.length === 1 && findings.length >= 2;
+  // Determine whether a finding is purely technical/non-visual (e.g. phone validation test, GA4/Pixel, return policy text)
+  // so we never attach an unrelated checkout screenshot beside it.
+  const isNonVisualFinding = (f) => {
+    const txt = ((f.title_sr || '') + ' ' + (f.detail_sr || '')).toLowerCase();
+    const isPureTech = /(ga4|meta pixel|analytics|validacij\w* telefona|prihvata i slova|uslovima povrata|stranici dostave.*povrat|bez potvrde porudžbine|nepreuzet\w* paket)/i.test(txt);
+    const hasVisualCue = /(odseč|preklap|sticky|dugme|pretraga|breadcrumb|ćirilic|check payments|vidljiv|ekran|skrol|banner|pop-?up|chat|okrug|pib|kompanij|polja|form[au]|cena|dostav\w*.*istovremeno|slika|font|meni|header)/i.test(txt);
+    return isPureTech && !hasVisualCue;
+  };
+
   const shownShotKeys = new Set();
 
   const renderFindingBody = (f, idx, refShotKey = null) => {
@@ -223,13 +226,6 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
         <h2>${esc(f.title_sr)}</h2>
         <p class="finding-body">${esc(f.detail_sr)}</p>
 
-        ${f.evidence ? `
-          <div class="obs-block">
-            <div class="obs-label">Zabeleženo tokom testa</div>
-            <div class="obs-val">${esc(f.evidence)}</div>
-          </div>
-        ` : ''}
-
         <div class="two-notes">
           <div class="note-col">
             <div class="note-title note-impact">Zašto je važno</div>
@@ -244,47 +240,30 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     `;
   };
 
-  let findingsSectionHtml = '';
-  if (useStickySingleShot) {
-    const singleKey = uniqueShotKeys[0];
-    findingsSectionHtml = `
-      <section class="findings-sticky-layout" aria-label="Nalazi pregleda">
-        <div class="findings-stack">
-          ${findings.map((f, idx) => `
-            <article class="finding" id="nalaz-${idx + 1}">
-              ${renderFindingBody(f, idx, null)}
-            </article>
-          `).join('')}
-        </div>
-        <aside class="sticky-stage">
-          ${renderDevice(singleKey)}
-        </aside>
-      </section>
-    `;
-  } else {
-    const findingsHtml = findings.map((f, idx) => {
-      const k = f.screenshot_key && screenshots[f.screenshot_key] ? f.screenshot_key : null;
-      const showInlineShot = k && !shownShotKeys.has(k);
-      if (showInlineShot) shownShotKeys.add(k);
-      const isDesktopShot = k === 'desktop_checkout';
-      const splitClass = showInlineShot
-        ? (isDesktopShot ? 'finding-split-desktop' : 'finding-split-mobile')
-        : '';
+  const findingsHtml = findings.map((f, idx) => {
+    const k = f.screenshot_key && screenshots[f.screenshot_key] ? f.screenshot_key : null;
+    const nonVisual = isNonVisualFinding(f);
+    const showInlineShot = k && !nonVisual && !shownShotKeys.has(k);
+    if (showInlineShot) shownShotKeys.add(k);
+    const isDesktopShot = k === 'desktop_checkout';
+    const splitClass = showInlineShot
+      ? (isDesktopShot ? 'finding-split-desktop' : 'finding-split-mobile')
+      : '';
+    const refKey = (!showInlineShot && k && !nonVisual) ? k : null;
 
-      return `
-        <article class="finding ${splitClass}" id="nalaz-${idx + 1}">
-          ${renderFindingBody(f, idx, (!showInlineShot && k) ? k : null)}
-          ${showInlineShot ? `<div class="finding-stage">${renderDevice(k, { compact: !isDesktopShot })}</div>` : ''}
-        </article>
-      `;
-    }).join('');
-
-    findingsSectionHtml = `
-      <section class="findings-wrap" aria-label="Nalazi pregleda">
-        ${findingsHtml}
-      </section>
+    return `
+      <article class="finding ${splitClass}" id="nalaz-${idx + 1}">
+        ${renderFindingBody(f, idx, refKey)}
+        ${showInlineShot ? `<div class="finding-stage">${renderDevice(k)}</div>` : ''}
+      </article>
     `;
-  }
+  }).join('');
+
+  const findingsSectionHtml = `
+    <section class="findings-wrap" aria-label="Nalazi pregleda">
+      ${findingsHtml}
+    </section>
+  `;
 
   const checklistHtml = findings.length ? `
     <section class="section">
@@ -622,7 +601,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     }
     .finding-split-mobile {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 292px;
+      grid-template-columns: minmax(0, 1fr) 264px;
       gap: 32px;
       align-items: center;
     }
@@ -785,20 +764,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       cursor: zoom-in;
       overflow: hidden;
     }
-    .device-compact .device-screen {
-      max-height: 410px;
-    }
-    .device-mobile:not(.device-compact) .device-screen {
-      max-height: 540px;
-    }
     .device-screen img { display: block; width: 100%; height: auto; }
-    .screen-fade {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 44px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-      pointer-events: none;
-    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
