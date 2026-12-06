@@ -283,46 +283,70 @@
 
     /* FINDINGS */
     .findings-wrap {
-      margin-top: 40px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 16px;
     }
     .findings-sticky-layout {
-      margin-top: 40px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) 316px;
+      gap: 24px;
       align-items: start;
     }
     .findings-stack {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
     .sticky-stage {
       position: sticky;
       top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+    .shot-tabs {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .shot-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shot-tab:hover { color: var(--text-1); }
+    .shot-tab.is-active {
+      background: var(--surface);
+      color: var(--text-1);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .shot-panel { display: none; }
+    .shot-panel.is-active { display: block; }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
+      border-radius: 14px;
+      padding: 24px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: border-color 150ms var(--ease);
     }
-    .finding-split-mobile {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 264px;
-      gap: 32px;
-      align-items: center;
-    }
-    .finding-split-desktop {
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-      gap: 32px;
-      align-items: center;
-    }
+    .finding:hover { border-color: var(--border-strong); }
     .ref-shot-btn {
       margin-left: auto;
       display: inline-flex;
@@ -788,34 +812,109 @@
   
 
     
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      
-      <article class="finding finding-split-mobile" id="nalaz-1">
+    <section class="section" aria-label="Nalazi pregleda">
+      <div class="section-meta">
+        <span class="sec-index">01</span>
+        <span class="sec-title">Ključni nalazi sa mobilnog i checkout testa</span>
+      </div>
+      <div class="findings-sticky-layout">
+        <div class="findings-stack">
+          
+      <article class="finding" id="nalaz-1" data-finding-shot="mobile_checkout">
+        <div class="finding-content">
+          <div class="finding-head">
+            <span class="ruler-num">01</span>
+            <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
+            <span class="sev-tag sev-high">Visok prioritet</span>
+            <button type="button" class="ref-shot-btn" data-select-shot="mobile_checkout"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Mobilni checkout</span></button>
+          </div>
+
+          <h2>Žuto zvonce za obaveštenja i donji meni preklapaju polja &quot;Email Address *&quot; i &quot;Telefon&quot; na mobilnom</h2>
+          <p class="finding-body">Na mobilnom checkout-u (390px) žuto plutajuće zvonce leži direktno preko desnog dela polja &quot;Email Address *&quot; (koje je pritom ostalo neprevedeno na engleskom), dok donja fiksna navigacija zaklanja polje &quot;Broj telefona&quot; odmah ispod.</p>
+
+          <div class="two-notes">
+            <div class="note-col">
+              <div class="note-title note-impact">Zašto je važno</div>
+              <p>Kupac na telefonu teže klikće na polja za mejl i telefon baš u trenutku završetka porudžbine.</p>
+            </div>
+            <div class="note-col">
+              <div class="note-title note-fix">Kako rešiti</div>
+              <p>Isključiti žuto zvonce i donji meni na stranici checkout-a, prevesti &quot;Email Address&quot; na &quot;Email adresa&quot; i skloniti Državu/Region sa vrha forme.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    
+      <article class="finding" id="nalaz-2" >
+        <div class="finding-content">
+          <div class="finding-head">
+            <span class="ruler-num">02</span>
+            <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
+            <span class="sev-tag sev-high">Visok prioritet</span>
+            
+          </div>
+
+          <h2>U korpi od 8.999 RSD prikazuje se &quot;Besplatna dostava (Preko 15.000 RSD)&quot; + bez GA4 i Meta Pixela</h2>
+          <p class="finding-body">Testirano sa garniturom nasadnih ključeva RAXX (8.999 RSD): iako je iznos ispod 15.000 RSD, na checkout-u stoji opcija &quot;Besplatna dostava (Preko 15.000 RSD)&quot;. Pored toga, na sajtu nisu detektovani GA4 ni Meta Pixel, a naslov sajta je dupliran u tab-u.</p>
+
+          <div class="two-notes">
+            <div class="note-col">
+              <div class="note-title note-impact">Zašto je važno</div>
+              <p>Kupci sa korpom ispod 15.000 RSD dobijaju pogrešno očekivanje da je dostava besplatna, a bez GA4/Pixela nemate uvid gde kupci odustaju.</p>
+            </div>
+            <div class="note-col">
+              <div class="note-title note-fix">Kako rešiti</div>
+              <p>Proveriti pravilo minimalnog iznosa za &quot;Besplatna dostava&quot; u WooCommerce zonama dostave i ubaciti GA4/Meta Pixel.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    
+      <article class="finding" id="nalaz-3" data-finding-shot="mobile_checkout">
+        <div class="finding-content">
+          <div class="finding-head">
+            <span class="ruler-num">03</span>
+            <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
+            <span class="sev-tag sev-high">Visok prioritet</span>
+            <button type="button" class="ref-shot-btn" data-select-shot="mobile_checkout"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Mobilni checkout</span></button>
+          </div>
+
+          <h2>Teški alati na pouzeću bez posebnog polja za stan/ulaz i validacije telefona</h2>
+          <p class="finding-body">Plaćanje pouzećem je podrazumevano (AKS), polje Adresa nema odvojeno polje za stan/sprat, a polje Telefon prihvata i slova (&quot;abc123&quot;) bez format provere.</p>
+
+          <div class="two-notes">
+            <div class="note-col">
+              <div class="note-title note-impact">Zašto je važno</div>
+              <p>Kod teških mašina i paketa do 50 kg iz Kragujevca jedan nepreuzet paket znači izuzetno skupu duplu poštarinu.</p>
+            </div>
+            <div class="note-col">
+              <div class="note-title note-fix">Kako rešiti</div>
+              <p>Dodati validaciju formata telefona i brzu 1-klik potvrdu adrese za teže porudžbine pouzećem pre slanja AKS-om.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    
+        </div>
         
-      <div class="finding-content">
-        <div class="finding-head">
-          <span class="ruler-num">01</span>
-          <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
-          <span class="sev-tag sev-high">Visok prioritet</span>
+    <aside class="sticky-stage" aria-label="Snimci ekrana sa testa">
+      
+        <div class="shot-tabs" role="tablist">
+          
+            <button type="button" class="shot-tab is-active" role="tab" aria-selected="true" data-shot-tab="mobile_checkout">
+              Mobilni checkout
+            </button>
+          
+            <button type="button" class="shot-tab " role="tab" aria-selected="false" data-shot-tab="desktop_checkout">
+              Desktop checkout
+            </button>
           
         </div>
-
-        <h2>Žuto zvonce za obaveštenja i donji meni preklapaju polja &quot;Email Address *&quot; i &quot;Telefon&quot; na mobilnom</h2>
-        <p class="finding-body">Na mobilnom checkout-u (390px) žuto plutajuće zvonce leži direktno preko desnog dela polja &quot;Email Address *&quot; (koje je pritom ostalo neprevedeno na engleskom), dok donja fiksna navigacija zaklanja polje &quot;Broj telefona&quot; odmah ispod.</p>
-
-        <div class="two-notes">
-          <div class="note-col">
-            <div class="note-title note-impact">Zašto je važno</div>
-            <p>Kupac na telefonu teže klikće na polja za mejl i telefon baš u trenutku završetka porudžbine.</p>
-          </div>
-          <div class="note-col">
-            <div class="note-title note-fix">Kako rešiti</div>
-            <p>Isključiti žuto zvonce i donji meni na stranici checkout-a, prevesti &quot;Email Address&quot; na &quot;Email adresa&quot; i skloniti Državu/Region sa vrha forme.</p>
-          </div>
-        </div>
-      </div>
-    
-        <div class="finding-stage">
+      
+      <div class="shot-panels">
+        
+          <div class="shot-panel is-active" data-shot-panel="mobile_checkout">
+            
       <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -830,65 +929,32 @@
         </button>
         <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
       </figure>
-    </div>
-      </article>
     
-      <article class="finding " id="nalaz-2">
+          </div>
         
-      <div class="finding-content">
-        <div class="finding-head">
-          <span class="ruler-num">02</span>
-          <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
-          <span class="sev-tag sev-high">Visok prioritet</span>
-          
+          <div class="shot-panel " data-shot-panel="desktop_checkout">
+            
+      <figure class="device device-desktop">
+        <div class="device-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="chrome-url">bosshop.rs</div>
+          <button type="button" class="chrome-zoom" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <span>Uvećaj</span>
+          </button>
         </div>
-
-        <h2>U korpi od 8.999 RSD prikazuje se &quot;Besplatna dostava (Preko 15.000 RSD)&quot; + bez GA4 i Meta Pixela</h2>
-        <p class="finding-body">Testirano sa garniturom nasadnih ključeva RAXX (8.999 RSD): iako je iznos ispod 15.000 RSD, na checkout-u stoji opcija &quot;Besplatna dostava (Preko 15.000 RSD)&quot;. Pored toga, na sajtu nisu detektovani GA4 ni Meta Pixel, a naslov sajta je dupliran u tab-u.</p>
-
-        <div class="two-notes">
-          <div class="note-col">
-            <div class="note-title note-impact">Zašto je važno</div>
-            <p>Kupci sa korpom ispod 15.000 RSD dobijaju pogrešno očekivanje da je dostava besplatna, a bez GA4/Pixela nemate uvid gde kupci odustaju.</p>
+        <button type="button" class="device-screen" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak ekrana">
+          <img src="./desktop_checkout.png" alt="Desktop checkout · 1366px" loading="lazy" />
+        </button>
+        <figcaption class="device-cap">Desktop checkout · 1366px</figcaption>
+      </figure>
+    
           </div>
-          <div class="note-col">
-            <div class="note-title note-fix">Kako rešiti</div>
-            <p>Proveriti pravilo minimalnog iznosa za &quot;Besplatna dostava&quot; u WooCommerce zonama dostave i ubaciti GA4/Meta Pixel.</p>
-          </div>
-        </div>
+        
       </div>
-    
-        
-      </article>
-    
-      <article class="finding " id="nalaz-3">
-        
-      <div class="finding-content">
-        <div class="finding-head">
-          <span class="ruler-num">03</span>
-          <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
-          <span class="sev-tag sev-high">Visok prioritet</span>
-          <button type="button" class="ref-shot-btn" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Pogledaj snimak</span></button>
-        </div>
-
-        <h2>Teški alati na pouzeću bez posebnog polja za stan/ulaz i validacije telefona</h2>
-        <p class="finding-body">Plaćanje pouzećem je podrazumevano (AKS), polje Adresa nema odvojeno polje za stan/sprat, a polje Telefon prihvata i slova (&quot;abc123&quot;) bez format provere.</p>
-
-        <div class="two-notes">
-          <div class="note-col">
-            <div class="note-title note-impact">Zašto je važno</div>
-            <p>Kod teških mašina i paketa do 50 kg iz Kragujevca jedan nepreuzet paket znači izuzetno skupu duplu poštarinu.</p>
-          </div>
-          <div class="note-col">
-            <div class="note-title note-fix">Kako rešiti</div>
-            <p>Dodati validaciju formata telefona i brzu 1-klik potvrdu adrese za teže porudžbine pouzećem pre slanja AKS-om.</p>
-          </div>
-        </div>
+    </aside>
+  
       </div>
-    
-        
-      </article>
-    
     </section>
   
 
@@ -975,6 +1041,41 @@
       closeBtn.addEventListener('click', close);
       lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+      function selectShot(key) {
+        if (!key) return;
+        document.querySelectorAll('[data-shot-tab]').forEach(function (t) {
+          var active = t.getAttribute('data-shot-tab') === key;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-shot-panel]').forEach(function (p) {
+          p.classList.toggle('is-active', p.getAttribute('data-shot-panel') === key);
+        });
+      }
+
+      document.querySelectorAll('[data-shot-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          selectShot(tab.getAttribute('data-shot-tab'));
+        });
+      });
+
+      document.querySelectorAll('[data-select-shot]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-select-shot');
+          selectShot(key);
+          if (window.innerWidth <= 860) {
+            var panel = document.querySelector('[data-shot-panel="' + key + '"] [data-zoom-src]');
+            if (panel) panel.click();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-finding-shot]').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+          selectShot(card.getAttribute('data-finding-shot'));
+        });
+      });
     })();
   </script>
 </body>

@@ -197,8 +197,23 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     </section>
   ` : '';
 
-  // Determine whether a finding is purely technical/non-visual (e.g. phone validation test, GA4/Pixel, return policy text)
-  // so we never attach an unrelated checkout screenshot beside it.
+  const getShortLabel = (key) => {
+    if (key === 'mobile_checkout') return 'Mobilni checkout';
+    if (key === 'desktop_checkout') return 'Desktop checkout';
+    if (key === 'mobile_product') return 'Stranica proizvoda';
+    return 'Početna (mobilni)';
+  };
+
+  // Collect unique valid screenshot keys used by findings (prefer mobile first so right column matches left stack height)
+  const rawShotKeys = Array.from(new Set(
+    findings.map(f => f.screenshot_key).filter(k => k && screenshots[k])
+  ));
+  const uniqueShotKeys = rawShotKeys.sort((a, b) => {
+    const aMob = a.startsWith('mobile_') ? 0 : 1;
+    const bMob = b.startsWith('mobile_') ? 0 : 1;
+    return aMob - bMob;
+  });
+
   const isNonVisualFinding = (f) => {
     const txt = ((f.title_sr || '') + ' ' + (f.detail_sr || '')).toLowerCase();
     const isPureTech = /(ga4|meta pixel|analytics|validacij\w* telefona|prihvata i slova|uslovima povrata|stranici dostave.*povrat|bez potvrde porudžbine|nepreuzet\w* paket)/i.test(txt);
@@ -206,62 +221,72 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     return isPureTech && !hasVisualCue;
   };
 
-  const shownShotKeys = new Set();
-
-  const renderFindingBody = (f, idx, refShotKey = null) => {
+  const renderFindingCard = (f, idx) => {
     const cat = CATEGORY_META[f.category] || CATEGORY_META.checkout_cro;
     const num = String(idx + 1).padStart(2, '0');
-    const refSrc = refShotKey ? getImgSrc(refShotKey) : '';
-    const refCap = refShotKey ? getCaption(refShotKey) : '';
+    const k = f.screenshot_key && screenshots[f.screenshot_key] && !isNonVisualFinding(f) ? f.screenshot_key : null;
 
     return `
-      <div class="finding-content">
-        <div class="finding-head">
-          <span class="ruler-num">${num}</span>
-          <span class="cat-tag"><i style="background:${cat.dot}"></i>${esc(cat.label)}</span>
-          <span class="sev-tag ${f.severity === 'high' ? 'sev-high' : 'sev-med'}">${f.severity === 'high' ? 'Visok prioritet' : 'Brzo poboljšanje'}</span>
-          ${refSrc ? `<button type="button" class="ref-shot-btn" data-zoom-src="${refSrc}" data-zoom-caption="${esc(refCap)}">${ICONS.zoom}<span>Pogledaj snimak</span></button>` : ''}
-        </div>
-
-        <h2>${esc(f.title_sr)}</h2>
-        <p class="finding-body">${esc(f.detail_sr)}</p>
-
-        <div class="two-notes">
-          <div class="note-col">
-            <div class="note-title note-impact">Zašto je važno</div>
-            <p>${esc(f.business_impact_sr)}</p>
+      <article class="finding" id="nalaz-${idx + 1}" ${k ? `data-finding-shot="${esc(k)}"` : ''}>
+        <div class="finding-content">
+          <div class="finding-head">
+            <span class="ruler-num">${num}</span>
+            <span class="cat-tag"><i style="background:${cat.dot}"></i>${esc(cat.label)}</span>
+            <span class="sev-tag ${f.severity === 'high' ? 'sev-high' : 'sev-med'}">${f.severity === 'high' ? 'Visok prioritet' : 'Brzo poboljšanje'}</span>
+            ${k ? `<button type="button" class="ref-shot-btn" data-select-shot="${esc(k)}">${ICONS.zoom}<span>${esc(getShortLabel(k))}</span></button>` : ''}
           </div>
-          <div class="note-col">
-            <div class="note-title note-fix">Kako rešiti</div>
-            <p>${esc(f.quick_fix_sr)}</p>
+
+          <h2>${esc(f.title_sr)}</h2>
+          <p class="finding-body">${esc(f.detail_sr)}</p>
+
+          <div class="two-notes">
+            <div class="note-col">
+              <div class="note-title note-impact">Zašto je važno</div>
+              <p>${esc(f.business_impact_sr)}</p>
+            </div>
+            <div class="note-col">
+              <div class="note-title note-fix">Kako rešiti</div>
+              <p>${esc(f.quick_fix_sr)}</p>
+            </div>
           </div>
         </div>
-      </div>
+      </article>
     `;
   };
 
-  const findingsHtml = findings.map((f, idx) => {
-    const k = f.screenshot_key && screenshots[f.screenshot_key] ? f.screenshot_key : null;
-    const nonVisual = isNonVisualFinding(f);
-    const showInlineShot = k && !nonVisual && !shownShotKeys.has(k);
-    if (showInlineShot) shownShotKeys.add(k);
-    const isDesktopShot = k === 'desktop_checkout';
-    const splitClass = showInlineShot
-      ? (isDesktopShot ? 'finding-split-desktop' : 'finding-split-mobile')
-      : '';
-    const refKey = (!showInlineShot && k && !nonVisual) ? k : null;
-
-    return `
-      <article class="finding ${splitClass}" id="nalaz-${idx + 1}">
-        ${renderFindingBody(f, idx, refKey)}
-        ${showInlineShot ? `<div class="finding-stage">${renderDevice(k)}</div>` : ''}
-      </article>
-    `;
-  }).join('');
+  const stageHtml = uniqueShotKeys.length ? `
+    <aside class="sticky-stage" aria-label="Snimci ekrana sa testa">
+      ${uniqueShotKeys.length > 1 ? `
+        <div class="shot-tabs" role="tablist">
+          ${uniqueShotKeys.map((k, i) => `
+            <button type="button" class="shot-tab ${i === 0 ? 'is-active' : ''}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-shot-tab="${esc(k)}">
+              ${esc(getShortLabel(k))}
+            </button>
+          `).join('')}
+        </div>
+      ` : ''}
+      <div class="shot-panels">
+        ${uniqueShotKeys.map((k, i) => `
+          <div class="shot-panel ${i === 0 ? 'is-active' : ''}" data-shot-panel="${esc(k)}">
+            ${renderDevice(k)}
+          </div>
+        `).join('')}
+      </div>
+    </aside>
+  ` : '';
 
   const findingsSectionHtml = `
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      ${findingsHtml}
+    <section class="section" aria-label="Nalazi pregleda">
+      <div class="section-meta">
+        <span class="sec-index">01</span>
+        <span class="sec-title">Ključni nalazi sa mobilnog i checkout testa</span>
+      </div>
+      <div class="${uniqueShotKeys.length ? 'findings-sticky-layout' : 'findings-wrap'}">
+        <div class="findings-stack">
+          ${findings.map((f, idx) => renderFindingCard(f, idx)).join('')}
+        </div>
+        ${stageHtml}
+      </div>
     </section>
   `;
 
@@ -571,46 +596,70 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
 
     /* FINDINGS */
     .findings-wrap {
-      margin-top: 40px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 16px;
     }
     .findings-sticky-layout {
-      margin-top: 40px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) 316px;
+      gap: 24px;
       align-items: start;
     }
     .findings-stack {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
     .sticky-stage {
       position: sticky;
       top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+    .shot-tabs {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .shot-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shot-tab:hover { color: var(--text-1); }
+    .shot-tab.is-active {
+      background: var(--surface);
+      color: var(--text-1);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .shot-panel { display: none; }
+    .shot-panel.is-active { display: block; }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
+      border-radius: 14px;
+      padding: 24px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: border-color 150ms var(--ease);
     }
-    .finding-split-mobile {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 264px;
-      gap: 32px;
-      align-items: center;
-    }
-    .finding-split-desktop {
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-      gap: 32px;
-      align-items: center;
-    }
+    .finding:hover { border-color: var(--border-strong); }
     .ref-shot-btn {
       margin-left: auto;
       display: inline-flex;
@@ -1032,6 +1081,41 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       closeBtn.addEventListener('click', close);
       lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+      function selectShot(key) {
+        if (!key) return;
+        document.querySelectorAll('[data-shot-tab]').forEach(function (t) {
+          var active = t.getAttribute('data-shot-tab') === key;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-shot-panel]').forEach(function (p) {
+          p.classList.toggle('is-active', p.getAttribute('data-shot-panel') === key);
+        });
+      }
+
+      document.querySelectorAll('[data-shot-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          selectShot(tab.getAttribute('data-shot-tab'));
+        });
+      });
+
+      document.querySelectorAll('[data-select-shot]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-select-shot');
+          selectShot(key);
+          if (window.innerWidth <= 860) {
+            var panel = document.querySelector('[data-shot-panel="' + key + '"] [data-zoom-src]');
+            if (panel) panel.click();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-finding-shot]').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+          selectShot(card.getAttribute('data-finding-shot'));
+        });
+      });
     })();
   </script>
 </body>

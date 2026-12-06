@@ -283,46 +283,70 @@
 
     /* FINDINGS */
     .findings-wrap {
-      margin-top: 40px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 16px;
     }
     .findings-sticky-layout {
-      margin-top: 40px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) 316px;
+      gap: 24px;
       align-items: start;
     }
     .findings-stack {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
     .sticky-stage {
       position: sticky;
       top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+    .shot-tabs {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .shot-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shot-tab:hover { color: var(--text-1); }
+    .shot-tab.is-active {
+      background: var(--surface);
+      color: var(--text-1);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .shot-panel { display: none; }
+    .shot-panel.is-active { display: block; }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
+      border-radius: 14px;
+      padding: 24px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: border-color 150ms var(--ease);
     }
-    .finding-split-mobile {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 264px;
-      gap: 32px;
-      align-items: center;
-    }
-    .finding-split-desktop {
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-      gap: 32px;
-      align-items: center;
-    }
+    .finding:hover { border-color: var(--border-strong); }
     .ref-shot-btn {
       margin-left: auto;
       display: inline-flex;
@@ -750,34 +774,97 @@
   
 
     
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      
-      <article class="finding finding-split-mobile" id="nalaz-1">
-        
-      <div class="finding-content">
-        <div class="finding-head">
-          <span class="ruler-num">01</span>
-          <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
-          <span class="sev-tag sev-high">Visok prioritet</span>
-          
-        </div>
-
-        <h2>Na prvom mobilnom ekranu nema dugmeta za ponudu (tekst je isečen na dnu) + učitavanje 5,6 s</h2>
-        <p class="finding-body">Na mobilnoj početnoj stranici (390x844) veliki naslov od 4 reda i opis ispod fotografije zauzimaju ceo ekran tako da se poslednja reč &quot;šifonjer.&quot; seče na dnu, a glavno dugme za ulazak u ponudu uopšte nije vidljivo bez skrolovanja. Uz to, početna se učitava 5,6 sekundi.</p>
-
-        <div class="two-notes">
-          <div class="note-col">
-            <div class="note-title note-impact">Zašto je važno</div>
-            <p>Posetioci na telefonu vole da jednim klikom odmah vide novu ponudu — skriveno dugme i 5,6 s učitavanja smanjuju broj klikova ka proizvodima.</p>
-          </div>
-          <div class="note-col">
-            <div class="note-title note-fix">Kako rešiti</div>
-            <p>Smanjiti veličinu hero naslova za ~15% na mobilnom i postaviti jasno dugme &quot;Pogledaj novu ponudu&quot; odmah ispod naslova (pre opisa), uz WebP kompresiju.</p>
-          </div>
-        </div>
+    <section class="section" aria-label="Nalazi pregleda">
+      <div class="section-meta">
+        <span class="sec-index">01</span>
+        <span class="sec-title">Ključni nalazi sa mobilnog i checkout testa</span>
       </div>
+      <div class="findings-sticky-layout">
+        <div class="findings-stack">
+          
+      <article class="finding" id="nalaz-1" data-finding-shot="mobile_home">
+        <div class="finding-content">
+          <div class="finding-head">
+            <span class="ruler-num">01</span>
+            <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
+            <span class="sev-tag sev-high">Visok prioritet</span>
+            <button type="button" class="ref-shot-btn" data-select-shot="mobile_home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Početna (mobilni)</span></button>
+          </div>
+
+          <h2>Na prvom mobilnom ekranu nema dugmeta za ponudu (tekst je isečen na dnu) + učitavanje 5,6 s</h2>
+          <p class="finding-body">Na mobilnoj početnoj stranici (390x844) veliki naslov od 4 reda i opis ispod fotografije zauzimaju ceo ekran tako da se poslednja reč &quot;šifonjer.&quot; seče na dnu, a glavno dugme za ulazak u ponudu uopšte nije vidljivo bez skrolovanja. Uz to, početna se učitava 5,6 sekundi.</p>
+
+          <div class="two-notes">
+            <div class="note-col">
+              <div class="note-title note-impact">Zašto je važno</div>
+              <p>Posetioci na telefonu vole da jednim klikom odmah vide novu ponudu — skriveno dugme i 5,6 s učitavanja smanjuju broj klikova ka proizvodima.</p>
+            </div>
+            <div class="note-col">
+              <div class="note-title note-fix">Kako rešiti</div>
+              <p>Smanjiti veličinu hero naslova za ~15% na mobilnom i postaviti jasno dugme &quot;Pogledaj novu ponudu&quot; odmah ispod naslova (pre opisa), uz WebP kompresiju.</p>
+            </div>
+          </div>
+        </div>
+      </article>
     
-        <div class="finding-stage">
+      <article class="finding" id="nalaz-2" >
+        <div class="finding-content">
+          <div class="finding-head">
+            <span class="ruler-num">02</span>
+            <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
+            <span class="sev-tag sev-high">Visok prioritet</span>
+            
+          </div>
+
+          <h2>Nedostaje Meta Pixel na second-hand modnoj prodavnici sa 3.000+ artikala</h2>
+          <p class="finding-body">Na sajtu radi Google Analytics (GA4), ali Meta Pixel nije detektovan u kodu stranice.</p>
+
+          <div class="two-notes">
+            <div class="note-col">
+              <div class="note-title note-impact">Zašto je važno</div>
+              <p>Za second-hand brendiranu garderobu Instagram remarketing je najefikasniji kanal da vratite kupce čim stignu novi komadi.</p>
+            </div>
+            <div class="note-col">
+              <div class="note-title note-fix">Kako rešiti</div>
+              <p>Povezati Meta Pixel sa WooCommerce-om za praćenje pregleda artikala i korpi.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    
+      <article class="finding" id="nalaz-3" data-finding-shot="mobile_home">
+        <div class="finding-content">
+          <div class="finding-head">
+            <span class="ruler-num">03</span>
+            <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
+            <span class="sev-tag sev-high">Visok prioritet</span>
+            <button type="button" class="ref-shot-btn" data-select-shot="mobile_home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Početna (mobilni)</span></button>
+          </div>
+
+          <h2>Unikatni pojedinačni komadi + besplatna dostava već preko 3.000 RSD</h2>
+          <p class="finding-body">Svaki komad garderobe u Šifonjeru je jedinstven (1 komad na stanju), a besplatna dostava počinje već od 3.000 RSD. Ako kupac ne preuzme paket pouzećem, plaćate duplu poštarinu i unikatan komad je danima skinut sa sajta dok je u povratu.</p>
+
+          <div class="two-notes">
+            <div class="note-col">
+              <div class="note-title note-impact">Zašto je važno</div>
+              <p>Jedan nepreuzet paket briše zaradu i blokira jedini primerak tog artikla.</p>
+            </div>
+            <div class="note-col">
+              <div class="note-title note-fix">Kako rešiti</div>
+              <p>Za porudžbine pouzećem uvesti brzu 1-klik potvrdu adrese i porudžbine pre pakovanja.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    
+        </div>
+        
+    <aside class="sticky-stage" aria-label="Snimci ekrana sa testa">
+      
+      <div class="shot-panels">
+        
+          <div class="shot-panel is-active" data-shot-panel="mobile_home">
+            
       <figure class="device device-mobile">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -792,65 +879,13 @@
         </button>
         <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
       </figure>
-    </div>
-      </article>
     
-      <article class="finding " id="nalaz-2">
+          </div>
         
-      <div class="finding-content">
-        <div class="finding-head">
-          <span class="ruler-num">02</span>
-          <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
-          <span class="sev-tag sev-high">Visok prioritet</span>
-          
-        </div>
-
-        <h2>Nedostaje Meta Pixel na second-hand modnoj prodavnici sa 3.000+ artikala</h2>
-        <p class="finding-body">Na sajtu radi Google Analytics (GA4), ali Meta Pixel nije detektovan u kodu stranice.</p>
-
-        <div class="two-notes">
-          <div class="note-col">
-            <div class="note-title note-impact">Zašto je važno</div>
-            <p>Za second-hand brendiranu garderobu Instagram remarketing je najefikasniji kanal da vratite kupce čim stignu novi komadi.</p>
-          </div>
-          <div class="note-col">
-            <div class="note-title note-fix">Kako rešiti</div>
-            <p>Povezati Meta Pixel sa WooCommerce-om za praćenje pregleda artikala i korpi.</p>
-          </div>
-        </div>
       </div>
-    
-        
-      </article>
-    
-      <article class="finding " id="nalaz-3">
-        
-      <div class="finding-content">
-        <div class="finding-head">
-          <span class="ruler-num">03</span>
-          <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
-          <span class="sev-tag sev-high">Visok prioritet</span>
-          <button type="button" class="ref-shot-btn" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Pogledaj snimak</span></button>
-        </div>
-
-        <h2>Unikatni pojedinačni komadi + besplatna dostava već preko 3.000 RSD</h2>
-        <p class="finding-body">Svaki komad garderobe u Šifonjeru je jedinstven (1 komad na stanju), a besplatna dostava počinje već od 3.000 RSD. Ako kupac ne preuzme paket pouzećem, plaćate duplu poštarinu i unikatan komad je danima skinut sa sajta dok je u povratu.</p>
-
-        <div class="two-notes">
-          <div class="note-col">
-            <div class="note-title note-impact">Zašto je važno</div>
-            <p>Jedan nepreuzet paket briše zaradu i blokira jedini primerak tog artikla.</p>
-          </div>
-          <div class="note-col">
-            <div class="note-title note-fix">Kako rešiti</div>
-            <p>Za porudžbine pouzećem uvesti brzu 1-klik potvrdu adrese i porudžbine pre pakovanja.</p>
-          </div>
-        </div>
+    </aside>
+  
       </div>
-    
-        
-      </article>
-    
     </section>
   
 
@@ -937,6 +972,41 @@
       closeBtn.addEventListener('click', close);
       lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+      function selectShot(key) {
+        if (!key) return;
+        document.querySelectorAll('[data-shot-tab]').forEach(function (t) {
+          var active = t.getAttribute('data-shot-tab') === key;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-shot-panel]').forEach(function (p) {
+          p.classList.toggle('is-active', p.getAttribute('data-shot-panel') === key);
+        });
+      }
+
+      document.querySelectorAll('[data-shot-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          selectShot(tab.getAttribute('data-shot-tab'));
+        });
+      });
+
+      document.querySelectorAll('[data-select-shot]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-select-shot');
+          selectShot(key);
+          if (window.innerWidth <= 860) {
+            var panel = document.querySelector('[data-shot-panel="' + key + '"] [data-zoom-src]');
+            if (panel) panel.click();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-finding-shot]').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+          selectShot(card.getAttribute('data-finding-shot'));
+        });
+      });
     })();
   </script>
 </body>
