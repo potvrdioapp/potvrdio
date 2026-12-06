@@ -4,232 +4,561 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Kratak pregled checkout-a · Teddy Kids</title>
+  <title>Kratak pregled mobilnog checkout-a · Teddy Kids</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #0f766e;
+      --bg: #090d16;
+      --card: #111827;
+      --card-2: #0d1322;
+      --border: #1f2937;
+      --border-strong: #2d3a4f;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --soft: #cbd5e1;
+      --brand: #6366f1;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(900px 420px at 18% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 380px at 88% 0%, rgba(245, 158, 11, 0.11), transparent 55%),
+        var(--bg);
       color: var(--ink);
-      line-height: 1.55;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
+
+    /* TOP BAR */
     .topbar {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 30;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 960px;
+      max-width: 1060px;
       margin: 0 auto;
+      padding: 13px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-    .brand { font-size: 13px; color: var(--muted); font-weight: 500; }
-    .brand strong { color: var(--ink); }
-    .print-btn {
-      background: var(--ink);
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #4f46e5, #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
       color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-text {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text strong { color: var(--ink); font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-pdf {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 13px;
       font-size: 12px;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .print-btn:hover { background: #1e293b; }
+    .btn-pdf:hover { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.5); color: #fff; }
+
+    /* MAIN CONTAINER */
     .wrap {
-      max-width: 960px;
-      margin: 28px auto 64px;
+      max-width: 1060px;
+      margin: 28px auto 72px;
       padding: 0 20px;
     }
+
+    /* HERO */
     .hero {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 30px;
-      margin-bottom: 20px;
+      position: relative;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.96), rgba(13, 19, 34, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 30px 32px;
+      margin-bottom: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, #6366f1, #f59e0b, #10b981);
+      opacity: 0.9;
     }
     .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--accent);
-      margin-bottom: 8px;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 26px;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: #fff;
     }
     .hero-sub {
       margin: 0;
-      color: var(--muted);
-      font-size: 14px;
+      color: var(--soft);
+      font-size: 14.5px;
+      max-width: 720px;
     }
-    .meta-row {
-      margin-top: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      padding-top: 14px;
+
+    .kpi-strip {
+      margin-top: 22px;
+      padding-top: 18px;
       border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
     }
-    .meta-row a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .kpi {
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      margin-top: 3px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-val a { color: #818cf8; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+    .kpi-val a:hover { text-decoration: underline; }
+
+    /* CARDS */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px 26px;
-      margin-bottom: 18px;
+      border-radius: 20px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.28);
     }
-    .section-kicker {
+
+    /* STRENGTHS */
+    .strengths-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(17, 24, 39, 0.96) 55%);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+    .kicker {
+      display: inline-block;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #059669;
       margin-bottom: 14px;
     }
-    .strength-list { display: grid; gap: 12px; }
-    .strength-item { display: flex; gap: 12px; align-items: flex-start; }
-    .strength-item .check {
-      width: 22px; height: 22px; border-radius: 999px;
-      background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+    .kicker.emerald { color: #34d399; }
+    .strength-grid { display: grid; gap: 14px; }
+    .strength-item { display: flex; gap: 13px; align-items: flex-start; }
+    .strength-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
-    .strength-item strong { display: block; font-size: 14px; margin-bottom: 2px; }
-    .strength-item p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .strength-item h3 { margin: 0 0 3px; font-size: 14.5px; font-weight: 700; color: #fff; }
+    .strength-item p { margin: 0; font-size: 13.5px; color: var(--soft); }
 
-    .finding.has-shot {
+    /* FINDINGS */
+    .finding-card.has-shot {
       display: grid;
-      grid-template-columns: 1.45fr 0.85fr;
-      gap: 24px;
+      grid-template-columns: 1.4fr 0.85fr;
+      gap: 28px;
       align-items: start;
     }
-    .finding-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .num { font-size: 12px; font-weight: 800; color: #94a3b8; font-variant-numeric: tabular-nums; }
-    .pill {
-      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid;
-    }
-    .pill.high { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
-    .finding h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
-    .finding .lead { margin: 0 0 14px; font-size: 14px; color: #334155; }
-    .box {
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13px;
-      margin-bottom: 10px;
-    }
-    .box p { margin: 4px 0 0; color: #334155; }
-    .box-label {
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-    }
-    .box.evidence { background: #f8fafc; border: 1px solid #e2e8f0; }
-    .box.evidence .box-label { color: #475569; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .box.impact { background: #fffbeb; border: 1px solid #fde68a; margin-bottom: 0; }
-    .box.impact .box-label { color: #b45309; }
-    .box.fix { background: #f0fdf4; border: 1px solid #bbf7d0; margin-bottom: 0; }
-    .box.fix .box-label { color: #15803d; }
-
-    .shot { margin: 0; }
-    .shot img {
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      display: block;
-    }
-    .shot figcaption {
-      margin-top: 8px;
-      font-size: 11.5px;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .footer {
-      margin-top: 26px;
-      padding: 20px 24px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      font-size: 13.5px;
-      color: var(--muted);
+    .finding-badges {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .num-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+    .pill-high {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.32);
+    }
+    .pill-med {
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+    .finding-card h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: #fff;
+    }
+    .finding-desc {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--soft);
+    }
+    .evidence-strip {
+      background: rgba(9, 13, 22, 0.78);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ev-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #818cf8;
+    }
+    .ev-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-    .footer strong { color: var(--ink); }
-
-    @media (max-width: 780px) {
-      .finding.has-shot { grid-template-columns: 1fr; }
-      .two-col { grid-template-columns: 1fr; }
-      .hero, .card { padding: 18px; }
+    .mini-box {
+      border-radius: 12px;
+      padding: 13px 15px;
+      border: 1px solid;
     }
+    .mini-box p { margin: 5px 0 0; font-size: 13px; color: #e2e8f0; line-height: 1.5; }
+    .mini-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .impact-box {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+    .impact-box .mini-label { color: #fbbf24; }
+    .fix-box {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+    .fix-box .mini-label { color: #34d399; }
+
+    /* DEVICE MOCKUP FRAME */
+    .device-frame {
+      margin: 0;
+      background: #0b101d;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .device-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #151e31;
+      border-bottom: 1px solid var(--border);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .dots { display: inline-flex; gap: 4px; }
+    .dots i { width: 7px; height: 7px; border-radius: 999px; background: #334155; display: block; }
+    .device-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #94a3b8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .zoom-hint {
+      font-size: 10px;
+      font-weight: 600;
+      color: #818cf8;
+      white-space: nowrap;
+    }
+    .shot-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: #020617;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+    .shot-btn img {
+      width: 100%;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .shot-btn:hover img { transform: scale(1.02); }
+    .device-frame figcaption {
+      padding: 9px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: #0f1626;
+    }
+
+    /* FOOTER */
+    .footer {
+      margin-top: 28px;
+      background: linear-gradient(180deg, #111827, #0d1322);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-author { font-size: 14px; color: var(--soft); }
+    .footer-author strong { color: #fff; }
+    .footer-author a { color: #818cf8; text-decoration: none; font-weight: 600; }
+    .footer-author a:hover { text-decoration: underline; }
+    .footer-note { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .footer-cta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .contact-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid;
+      transition: all 0.15s ease;
+    }
+    .contact-pill.viber {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.35);
+      color: #d8b4fe;
+    }
+    .contact-pill.viber:hover { background: rgba(168, 85, 247, 0.24); }
+    .contact-pill.wa {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .contact-pill.wa:hover { background: rgba(16, 185, 129, 0.24); }
+
+    /* LIGHTBOX */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.9);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 92vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .lightbox-cap { font-size: 12px; color: #cbd5e1; }
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      width: 36px;
+      height: 36px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .finding-card.has-shot { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .hero, .card { padding: 20px; }
+      .hero h1 { font-size: 24px; }
+    }
+
     @media print {
-      .topbar { display: none; }
-      body { background: #fff; }
+      .topbar, .lightbox, .zoom-hint, .footer-cta { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .hero, .card, .footer, .kpi, .evidence-strip, .mini-box, .device-frame {
+        background: #fff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .hero h1, .finding-card h2, .strength-item h3, .kpi-val, .footer-author strong { color: #0f172a !important; }
+      .hero-sub, .finding-desc, .strength-item p, .mini-box p, .ev-text, .footer-author { color: #334155 !important; }
       .wrap { margin: 0; padding: 0; max-width: 100%; }
-      .card, .hero, .footer { break-inside: avoid; box-shadow: none; }
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
+  <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">Lična beleška za <strong>Teddy Kids</strong></div>
-      <button class="print-btn" onclick="window.print()">Sačuvaj kao PDF / Štampaj</button>
+      <div class="brand-lockup">
+        <div class="brand-badge">P</div>
+        <div class="brand-text">Lična beleška za <strong>Teddy Kids</strong></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-pdf" onclick="window.print()">Sačuvaj kao PDF</button>
+      </div>
     </div>
-  </div>
+  </header>
 
   <main class="wrap">
-    <header class="hero">
-      <div class="eyebrow">Kratak pregled mobilnog iskustva i checkout-a</div>
+    <section class="hero">
+      <div class="eyebrow">✦ Pregled mobilnog iskustva i checkout-a</div>
       <h1>Teddy Kids</h1>
       <p class="hero-sub">
-        Prošao sam kroz vaš sajt sa mobilnog telefona kao običan kupac, od izbora proizvoda do koraka za naručivanje. Ispod su kratke beleške koje mogu odmah da pomognu oko konverzije i isporuke.
+        Prošao sam kroz vaš sajt sa mobilnog telefona kao običan kupac, od izbora proizvoda do koraka za naručivanje. Ispod su kratke, konkretne beleške sa snimcima ekrana koje mogu odmah da pomognu oko konverzije i isporuke.
       </p>
-      <div class="meta-row">
-        <span>Sajt: <a href="https://teddykids.rs" target="_blank" rel="noopener">https://teddykids.rs</a></span>
-        <span>Datum pregleda: <strong>6. децембар 2026.</strong></span>
-        <span>Vreme čitanja: <strong>~1 minut</strong></span>
+      <div class="kpi-strip">
+        <div class="kpi">
+          <div class="kpi-label">Pregledani sajt</div>
+          <div class="kpi-val"><a href="https://teddykids.rs" target="_blank" rel="noopener">teddykids.rs</a></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Konkretni nalazi</div>
+          <div class="kpi-val">3 stavke (2 prioritet)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Datum pregleda</div>
+          <div class="kpi-val">6. децембар 2026.</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Vreme čitanja</div>
+          <div class="kpi-val">~1 minut</div>
+        </div>
       </div>
-    </header>
+    </section>
 
     
-    <section class="card strengths">
-      <div class="section-kicker">01 · Šta već radite odlično</div>
-      <div class="strength-list">
+    <section class="card strengths-card">
+      <div class="section-head">
+        <span class="kicker emerald">✓ Šta već radite odlično</span>
+      </div>
+      <div class="strength-grid">
         
           <div class="strength-item">
-            <div class="check">✓</div>
+            <div class="strength-icon">✓</div>
             <div>
-              <strong>Čist mobilni checkout sa lepljivim dugmetom &quot;NARUČITE&quot; i jasnom dostavom (389 RSD)</strong>
+              <h3>Čist mobilni checkout sa lepljivim dugmetom &quot;NARUČITE&quot; i jasnom dostavom (389 RSD)</h3>
               <p>Forma je pregledna, cena dostave od 389 RSD je jasna, a Meta Pixel i GA4 su već aktivni.</p>
             </div>
           </div>
@@ -238,110 +567,134 @@
     </section>
   
     
-      <article class="card finding has-shot">
-        <div class="finding-body">
-          <div class="finding-meta">
-            <span class="num">01</span>
-            <span class="pill" style="color:#7c3aed;background:#f5f3ff;border-color:#ddd6fe">Checkout &amp; Konverzija</span>
-            <span class="pill high">Prioritet</span>
+      <article class="card finding-card has-shot">
+        <div class="finding-main">
+          <div class="finding-badges">
+            <span class="num-badge">01</span>
+            <span class="pill" style="color:#c084fc;background:rgba(168, 85, 247, 0.14);border-color:rgba(168, 85, 247, 0.32)">Checkout &amp; Konverzija</span>
+            <span class="pill pill-high">● Visok prioritet</span>
           </div>
+
           <h2>Mešavina ćirilice (&quot;Плаћање поузећем&quot;) na latiničnom sajtu + različiti kuriri (D Express vs AKS)</h2>
-          <p class="lead">Na latiničnom checkout-u podrazumevani metod plaćanja stoji na ćirilici (&quot;Плаћање поузећем&quot;) odmah iznad latiničnog &quot;Uplata direktno na račun&quot;. Takođe, na stranici dostave stoji D Express, dok u uslovima povrata i dalje stoji AKS.</p>
+          <p class="finding-desc">Na latiničnom checkout-u podrazumevani metod plaćanja stoji na ćirilici (&quot;Плаћање поузећем&quot;) odmah iznad latiničnog &quot;Uplata direktno na račun&quot;. Takođe, na stranici dostave stoji D Express, dok u uslovima povrata i dalje stoji AKS.</p>
 
           
-            <div class="box evidence">
-              <div class="box-label">Šta je primećeno na sajtu</div>
-              <p>Checkout DOM: payments = [&quot;[DEF] Плаћање поузећем&quot;, &quot;Uplata direktno na račun&quot;]; Shipping = D EXPRESS vs Returns = AKS.</p>
+            <div class="evidence-strip">
+              <span class="ev-label">ŠTA JE PRIMEĆENO NA SAJTU</span>
+              <span class="ev-text">Checkout DOM: payments = [&quot;[DEF] Плаћање поузећем&quot;, &quot;Uplata direktno na račun&quot;]; Shipping = D EXPRESS vs Returns = AKS.</span>
             </div>
           
 
-          <div class="two-col">
-            <div class="box impact">
-              <div class="box-label">Uticaj na prodaju / trošak</div>
+          <div class="detail-grid">
+            <div class="mini-box impact-box">
+              <div class="mini-label">Uticaj na prodaju / trošak</div>
               <p>Sitne neusklađenosti na samom koraku plaćanja deluju nedovršeno kod novih roditelja koji prvi put kupuju.</p>
             </div>
-            <div class="box fix">
-              <div class="box-label">Brzo rešenje</div>
+            <div class="mini-box fix-box">
+              <div class="mini-label">Preporučeno rešenje</div>
               <p>Prebaciti naziv načina plaćanja na latinicu (&quot;Plaćanje pouzećem&quot;) i uskladiti naziv kurira na stranici povrata sa D Express-om.</p>
             </div>
           </div>
         </div>
-        <div class="finding-shot">
-      <figure class="shot">
-        <img src="./desktop_checkout.png" alt="Snimak sa desktop checkout-a" loading="lazy" />
-        <figcaption>Snimak sa desktop checkout-a</figcaption>
+        <div class="finding-media">
+      <figure class="device-frame is-desktop">
+        <div class="device-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="device-url">teddykids.rs</span>
+          <span class="zoom-hint">Uvećaj ↗</span>
+        </div>
+        <button type="button" class="shot-btn" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout" aria-label="Uvećaj snimak">
+          <img src="./desktop_checkout.png" alt="Desktop checkout" loading="lazy" />
+        </button>
+        <figcaption>Desktop checkout</figcaption>
       </figure>
     </div>
       </article>
     
-      <article class="card finding has-shot">
-        <div class="finding-body">
-          <div class="finding-meta">
-            <span class="num">02</span>
-            <span class="pill" style="color:#2563eb;background:#eff6ff;border-color:#bfdbfe">Mobilni UX</span>
-            
+      <article class="card finding-card has-shot">
+        <div class="finding-main">
+          <div class="finding-badges">
+            <span class="num-badge">02</span>
+            <span class="pill" style="color:#60a5fa;background:rgba(59, 130, 246, 0.14);border-color:rgba(59, 130, 246, 0.32)">Mobilni UX</span>
+            <span class="pill pill-med">Brzo poboljšanje</span>
           </div>
+
           <h2>Pretraga, breadcrumb i polje &quot;Država / Region&quot; na vrhu mobilnog checkout-a guraju Telefon van ekrana</h2>
-          <p class="lead">Na mobilnom checkout-u (390x844) za &quot;Tricikl za decu Plavi Retro&quot; (3.799 RSD) gornja traka za pretragu, &quot;PRODAVNICA &gt; KASA&quot; i padajući meni &quot;Država / Region (Srbija)&quot; zauzimaju vrh ekrana, pa kupac mora da skroluje da bi stigao do polja Telefon.</p>
+          <p class="finding-desc">Na mobilnom checkout-u (390x844) za &quot;Tricikl za decu Plavi Retro&quot; (3.799 RSD) gornja traka za pretragu, &quot;PRODAVNICA &gt; KASA&quot; i padajući meni &quot;Država / Region (Srbija)&quot; zauzimaju vrh ekrana, pa kupac mora da skroluje da bi stigao do polja Telefon.</p>
 
           
-            <div class="box evidence">
-              <div class="box-label">Šta je primećeno na sajtu</div>
-              <p>Mobilni snimak /kasa/ (390x844): pretraga + breadcrumb + Država iznad adrese; Telefon van prvog ekrana.</p>
+            <div class="evidence-strip">
+              <span class="ev-label">ŠTA JE PRIMEĆENO NA SAJTU</span>
+              <span class="ev-text">Mobilni snimak /kasa/ (390x844): pretraga + breadcrumb + Država iznad adrese; Telefon van prvog ekrana.</span>
             </div>
           
 
-          <div class="two-col">
-            <div class="box impact">
-              <div class="box-label">Uticaj na prodaju / trošak</div>
+          <div class="detail-grid">
+            <div class="mini-box impact-box">
+              <div class="mini-label">Uticaj na prodaju / trošak</div>
               <p>Skidanjem pretrage i polja Država na stranici naplate skraćuje se put do dugmeta &quot;NARUČITE&quot; i povećava mobilna konverzija.</p>
             </div>
-            <div class="box fix">
-              <div class="box-label">Brzo rešenje</div>
+            <div class="mini-box fix-box">
+              <div class="mini-label">Preporučeno rešenje</div>
               <p>Sakriti pretragu, breadcrumb i polje Država/Region na stranici /kasa/.</p>
             </div>
           </div>
         </div>
-        <div class="finding-shot">
-      <figure class="shot">
-        <img src="./mobile_checkout.png" alt="Snimak sa mobilnog checkout-a (390px)" loading="lazy" />
-        <figcaption>Snimak sa mobilnog checkout-a (390px)</figcaption>
+        <div class="finding-media">
+      <figure class="device-frame is-mobile">
+        <div class="device-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="device-url">teddykids.rs</span>
+          <span class="zoom-hint">Uvećaj ↗</span>
+        </div>
+        <button type="button" class="shot-btn" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout (390px)" aria-label="Uvećaj snimak">
+          <img src="./mobile_checkout.png" alt="Mobilni checkout (390px)" loading="lazy" />
+        </button>
+        <figcaption>Mobilni checkout (390px)</figcaption>
       </figure>
     </div>
       </article>
     
-      <article class="card finding has-shot">
-        <div class="finding-body">
-          <div class="finding-meta">
-            <span class="num">03</span>
-            <span class="pill" style="color:#d97706;background:#fffbeb;border-color:#fde68a">Pouzeće &amp; Dostava</span>
-            <span class="pill high">Prioritet</span>
+      <article class="card finding-card has-shot">
+        <div class="finding-main">
+          <div class="finding-badges">
+            <span class="num-badge">03</span>
+            <span class="pill" style="color:#fbbf24;background:rgba(245, 158, 11, 0.14);border-color:rgba(245, 158, 11, 0.32)">Pouzeće &amp; Dostava</span>
+            <span class="pill pill-high">● Visok prioritet</span>
           </div>
+
           <h2>Nema polja za stan/sprat/interfon i Telefon prihvata slova kod gabaritnih tricikala i kolica na pouzeću</h2>
-          <p class="lead">Na formi ne postoji odvojeno polje za stan/sprat/interfon, a polje Telefon prihvata i slova (&quot;abc123&quot;) dok je plaćanje pouzećem podrazumevano za gabaritne kutije (tricikli, kolica).</p>
+          <p class="finding-desc">Na formi ne postoji odvojeno polje za stan/sprat/interfon, a polje Telefon prihvata i slova (&quot;abc123&quot;) dok je plaćanje pouzećem podrazumevano za gabaritne kutije (tricikli, kolica).</p>
 
           
-            <div class="box evidence">
-              <div class="box-label">Šta je primećeno na sajtu</div>
-              <p>Checkout DOM: aptField = false; phoneTest.acceptedLetters = true; COD default = true.</p>
+            <div class="evidence-strip">
+              <span class="ev-label">ŠTA JE PRIMEĆENO NA SAJTU</span>
+              <span class="ev-text">Checkout DOM: aptField = false; phoneTest.acceptedLetters = true; COD default = true.</span>
             </div>
           
 
-          <div class="two-col">
-            <div class="box impact">
-              <div class="box-label">Uticaj na prodaju / trošak</div>
+          <div class="detail-grid">
+            <div class="mini-box impact-box">
+              <div class="mini-label">Uticaj na prodaju / trošak</div>
               <p>Jedan nepreuzet tricikl ili kolica za bebe preko D Express-a stvara skupu duplu poštarinu koja briše zaradu.</p>
             </div>
-            <div class="box fix">
-              <div class="box-label">Brzo rešenje</div>
+            <div class="mini-box fix-box">
+              <div class="mini-label">Preporučeno rešenje</div>
               <p>Dodati opciono polje &quot;Stan / sprat / interfon&quot;, validaciju telefona i brzu 1-klik potvrdu adrese pre slanja.</p>
             </div>
           </div>
         </div>
-        <div class="finding-shot">
-      <figure class="shot">
-        <img src="./mobile_checkout.png" alt="Snimak sa mobilnog checkout-a (390px)" loading="lazy" />
-        <figcaption>Snimak sa mobilnog checkout-a (390px)</figcaption>
+        <div class="finding-media">
+      <figure class="device-frame is-mobile">
+        <div class="device-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="device-url">teddykids.rs</span>
+          <span class="zoom-hint">Uvećaj ↗</span>
+        </div>
+        <button type="button" class="shot-btn" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout (390px)" aria-label="Uvećaj snimak">
+          <img src="./mobile_checkout.png" alt="Mobilni checkout (390px)" loading="lazy" />
+        </button>
+        <figcaption>Mobilni checkout (390px)</figcaption>
       </figure>
     </div>
       </article>
@@ -349,13 +702,46 @@
 
     <footer class="footer">
       <div>
-        Pripremio <strong>Atil Bilge Orum</strong> · <a href="https://potvrdio.online" target="_blank" rel="noopener" style="color:#0f766e;text-decoration:none;font-weight:600;">potvrdio.online</a> · Novi Sad<br />
-        <span>Potpuno besplatna beleška, bez ikakve obaveze. Ako želite da pojasnim bilo koju tačku, slobodno odgovorite na mejl ili Viber.</span>
+        <div class="footer-author">
+          Pripremio <strong>Atil Bilge Orum</strong> · <a href="https://potvrdio.online" target="_blank" rel="noopener">potvrdio.online</a> · Novi Sad
+        </div>
+        <div class="footer-note">
+          Potpuno besplatna beleška, bez ikakve obaveze. Ako želite da pojasnim bilo koju stavku ili prosledim detalje vašem programeru, slobodno se javite.
+        </div>
       </div>
-      <div>
-        <strong>+381 61 603 6556</strong>
+      <div class="footer-cta">
+        <a class="contact-pill viber" href="viber://chat?number=%2B381616036556">Viber · +381 61 603 6556</a>
+        <a class="contact-pill wa" href="https://wa.me/381616036556" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </footer>
   </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Zatvori">×</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var lb = document.getElementById('lightbox');
+      var img = document.getElementById('lightboxImg');
+      var cap = document.getElementById('lightboxCap');
+      var closeBtn = document.getElementById('lightboxClose');
+      document.querySelectorAll('[data-zoom-src]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          img.src = btn.getAttribute('data-zoom-src');
+          cap.textContent = btn.getAttribute('data-zoom-caption') || '';
+          lb.classList.add('open');
+        });
+      });
+      function close() { lb.classList.remove('open'); }
+      closeBtn.addEventListener('click', close);
+      lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    })();
+  </script>
 </body>
 </html>
