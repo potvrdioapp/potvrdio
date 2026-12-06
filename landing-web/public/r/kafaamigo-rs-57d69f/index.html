@@ -288,6 +288,22 @@
       flex-direction: column;
       gap: 24px;
     }
+    .findings-sticky-layout {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 28px;
+      align-items: start;
+    }
+    .findings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sticky-stage {
+      position: sticky;
+      top: 76px;
+    }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -295,12 +311,35 @@
       padding: 28px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .finding-split {
+    .finding-split-mobile {
       display: grid;
-      grid-template-columns: 1.3fr 0.85fr;
+      grid-template-columns: minmax(0, 1fr) 292px;
       gap: 32px;
-      align-items: start;
+      align-items: center;
     }
+    .finding-split-desktop {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .ref-shot-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .ref-shot-btn:hover { color: var(--text-1); border-color: var(--border-strong); }
     .finding-head {
       display: flex;
       align-items: center;
@@ -428,14 +467,29 @@
     }
     .chrome-zoom:hover { color: var(--text-1); }
     .device-screen {
+      position: relative;
       display: block;
       width: 100%;
       padding: 0;
       border: 0;
       background: #ffffff;
       cursor: zoom-in;
+      overflow: hidden;
+    }
+    .device-compact .device-screen {
+      max-height: 410px;
+    }
+    .device-mobile:not(.device-compact) .device-screen {
+      max-height: 540px;
     }
     .device-screen img { display: block; width: 100%; height: auto; }
+    .screen-fade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+      pointer-events: none;
+    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -576,7 +630,9 @@
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; gap: 24px; }
-      .finding-split { grid-template-columns: 1fr; gap: 24px; }
+      .finding-split-mobile, .finding-split-desktop, .findings-sticky-layout { grid-template-columns: 1fr; gap: 24px; }
+      .sticky-stage { position: static; max-width: 340px; margin: 0 auto; }
+      .device-mobile { max-width: 340px; margin: 0 auto; }
       .two-notes { grid-template-columns: 1fr; }
       .hero h1 { font-size: 28px; }
       .page { padding: 24px 16px 64px; }
@@ -744,39 +800,82 @@
     </section>
   
 
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      
-      <article class="finding finding-split" id="nalaz-1">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">01</span>
-            <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
-            <span class="sev-tag sev-high">Visok prioritet</span>
+    
+      <section class="findings-sticky-layout" aria-label="Nalazi pregleda">
+        <div class="findings-stack">
+          
+            <article class="finding" id="nalaz-1">
+              
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">01</span>
+          <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
+          <span class="sev-tag sev-high">Visok prioritet</span>
+          
+        </div>
+
+        <h2>Polje &quot;Telefon&quot; je OPCIONO na 100% pouzeće prodavnici (i prekriva ga plava cookie ikonica)</h2>
+        <p class="finding-body">Na mobilnom checkout-u (390px) jedini način plaćanja je &quot;Plaćanje pouzećem&quot;, ali je polje Telefon podešeno kao &quot;Telefon (opciono)&quot; — kupac može da poruči kafu pouzećem bez ikakvog broja telefona! Uz to, plava cookie ikonica u donjem levom uglu stoji direktno preko reči &quot;Tele&quot; pa piše samo &quot;...fon (opciono)&quot;.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Checkout DOM + mobilni snimak: polje &quot;Telefon (opciono)&quot; nije obavezno; plava ikonica kolačića zaklanja početak polja; COD = jedini metod.</div>
           </div>
+        
 
-          <h2>Polje &quot;Telefon&quot; je OPCIONO na 100% pouzeće prodavnici (i prekriva ga plava cookie ikonica)</h2>
-          <p class="finding-body">Na mobilnom checkout-u (390px) jedini način plaćanja je &quot;Plaćanje pouzećem&quot;, ali je polje Telefon podešeno kao &quot;Telefon (opciono)&quot; — kupac može da poruči kafu pouzećem bez ikakvog broja telefona! Uz to, plava cookie ikonica u donjem levom uglu stoji direktno preko reči &quot;Tele&quot; pa piše samo &quot;...fon (opciono)&quot;.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Checkout DOM + mobilni snimak: polje &quot;Telefon (opciono)&quot; nije obavezno; plava ikonica kolačića zaklanja početak polja; COD = jedini metod.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Bez broja telefona AKS kurir ne može da pozove kupca pri dostavi, što direktno dovodi do vraćenih paketa i duple poštarine.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>U podešavanjima WooCommerce Checkout bloka odmah uključiti &quot;Telefon = Obavezno&quot;, sakriti cookie ikonicu na checkout-u i dodati validaciju formata broja.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Bez broja telefona AKS kurir ne može da pozove kupca pri dostavi, što direktno dovodi do vraćenih paketa i duple poštarine.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>U podešavanjima WooCommerce Checkout bloka odmah uključiti &quot;Telefon = Obavezno&quot;, sakriti cookie ikonicu na checkout-u i dodati validaciju formata broja.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
+      </div>
+    
+            </article>
+          
+            <article class="finding" id="nalaz-2">
+              
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">02</span>
+          <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
+          <span class="sev-tag sev-high">Visok prioritet</span>
+          
+        </div>
+
+        <h2>Ne vidi se cena dostave + može se poručiti jedna kesica od 22 RSD + Okrug zakucan na &quot;Vojvodina&quot;</h2>
+        <p class="finding-body">Testirano sa &quot;Domaća kafa od 9g kesica (22 RSD)&quot;: checkout prolazi bez minimalnog iznosa porudžbine i bez prikazane cene dostave, dok je &quot;Okrug (opciono)&quot; unapred podešen na &quot;Vojvodina&quot; za sve kupce u Srbiji.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Checkout DOM: proizvod 22 RSD -&gt; shippingMethods = []; Okrug = &quot;Vojvodina&quot;.</div>
+          </div>
+        
+
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Kupci ne znaju koliko košta dostava pre klika na narudžbinu, a neozbiljne ili greškom poslate sitne porudžbine (22 RSD) prave operativni trošak.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Prikazati tačnu cenu AKS dostave na checkout-u, postaviti minimalan iznos porudžbine (ako je potrebno) i sakriti polja Okrug i Država/Region.</p>
+          </div>
+        </div>
+      </div>
+    
+            </article>
+          
+        </div>
+        <aside class="sticky-stage">
+          
+      <figure class="device device-mobile ">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">kafaamigo.rs</div>
@@ -787,60 +886,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
+          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
       </figure>
-    </div>
-      </article>
     
-      <article class="finding finding-split" id="nalaz-2">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">02</span>
-            <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
-            <span class="sev-tag sev-high">Visok prioritet</span>
-          </div>
-
-          <h2>Ne vidi se cena dostave + može se poručiti jedna kesica od 22 RSD + Okrug zakucan na &quot;Vojvodina&quot;</h2>
-          <p class="finding-body">Testirano sa &quot;Domaća kafa od 9g kesica (22 RSD)&quot;: checkout prolazi bez minimalnog iznosa porudžbine i bez prikazane cene dostave, dok je &quot;Okrug (opciono)&quot; unapred podešen na &quot;Vojvodina&quot; za sve kupce u Srbiji.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Checkout DOM: proizvod 22 RSD -&gt; shippingMethods = []; Okrug = &quot;Vojvodina&quot;.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Kupci ne znaju koliko košta dostava pre klika na narudžbinu, a neozbiljne ili greškom poslate sitne porudžbine (22 RSD) prave operativni trošak.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Prikazati tačnu cenu AKS dostave na checkout-u, postaviti minimalan iznos porudžbine (ako je potrebno) i sakriti polja Okrug i Država/Region.</p>
-            </div>
-          </div>
-        </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">kafaamigo.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
-          <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
-        </button>
-        <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
-      </figure>
-    </div>
-      </article>
+        </aside>
+      </section>
     
-    </section>
 
     
     <section class="section">

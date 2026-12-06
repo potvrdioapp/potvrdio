@@ -288,6 +288,22 @@
       flex-direction: column;
       gap: 24px;
     }
+    .findings-sticky-layout {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 28px;
+      align-items: start;
+    }
+    .findings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sticky-stage {
+      position: sticky;
+      top: 76px;
+    }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -295,12 +311,35 @@
       padding: 28px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .finding-split {
+    .finding-split-mobile {
       display: grid;
-      grid-template-columns: 1.3fr 0.85fr;
+      grid-template-columns: minmax(0, 1fr) 292px;
       gap: 32px;
-      align-items: start;
+      align-items: center;
     }
+    .finding-split-desktop {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .ref-shot-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .ref-shot-btn:hover { color: var(--text-1); border-color: var(--border-strong); }
     .finding-head {
       display: flex;
       align-items: center;
@@ -428,14 +467,29 @@
     }
     .chrome-zoom:hover { color: var(--text-1); }
     .device-screen {
+      position: relative;
       display: block;
       width: 100%;
       padding: 0;
       border: 0;
       background: #ffffff;
       cursor: zoom-in;
+      overflow: hidden;
+    }
+    .device-compact .device-screen {
+      max-height: 410px;
+    }
+    .device-mobile:not(.device-compact) .device-screen {
+      max-height: 540px;
     }
     .device-screen img { display: block; width: 100%; height: auto; }
+    .screen-fade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+      pointer-events: none;
+    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -576,7 +630,9 @@
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; gap: 24px; }
-      .finding-split { grid-template-columns: 1fr; gap: 24px; }
+      .finding-split-mobile, .finding-split-desktop, .findings-sticky-layout { grid-template-columns: 1fr; gap: 24px; }
+      .sticky-stage { position: static; max-width: 340px; margin: 0 auto; }
+      .device-mobile { max-width: 340px; margin: 0 auto; }
       .two-notes { grid-template-columns: 1fr; }
       .hero h1 { font-size: 28px; }
       .page { padding: 24px 16px 64px; }
@@ -711,39 +767,43 @@
     </section>
   
 
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      
-      <article class="finding finding-split" id="nalaz-1">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">01</span>
-            <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
-            <span class="sev-tag sev-med">Brzo poboljšanje</span>
+    
+      <section class="findings-wrap" aria-label="Nalazi pregleda">
+        
+        <article class="finding finding-split-mobile" id="nalaz-1">
+          
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">01</span>
+          <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
+          <span class="sev-tag sev-med">Brzo poboljšanje</span>
+          
+        </div>
+
+        <h2>Različiti kuriri navedeni na sajtu (D Express na dostavi vs AKS na stranici O nama)</h2>
+        <p class="finding-body">Na stranici o isporuci naveden je D Express (uz besplatno preuzimanje u TC Sremska / Dorćol / Vračar), dok se na stranici O nama i dalje pominje AKS kurir.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Shipping page: D Express; About page: AKS.</div>
           </div>
+        
 
-          <h2>Različiti kuriri navedeni na sajtu (D Express na dostavi vs AKS na stranici O nama)</h2>
-          <p class="finding-body">Na stranici o isporuci naveden je D Express (uz besplatno preuzimanje u TC Sremska / Dorćol / Vračar), dok se na stranici O nama i dalje pominje AKS kurir.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Shipping page: D Express; About page: AKS.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Kupci koji proveravaju uslove dostave dobijaju pomešanu informaciju ko donosi paket.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Uskladiti naziv kurirske službe na svim info stranicama na D Express.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Kupci koji proveravaju uslove dostave dobijaju pomešanu informaciju ko donosi paket.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Uskladiti naziv kurirske službe na svim info stranicama na D Express.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
+      </div>
+    
+          <div class="finding-stage">
+      <figure class="device device-mobile device-compact">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">kedrovaprica.rs</div>
@@ -754,43 +814,47 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
+          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
       </figure>
     </div>
-      </article>
-    
-      <article class="finding finding-split" id="nalaz-2">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">02</span>
-            <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
-            <span class="sev-tag sev-med">Brzo poboljšanje</span>
+        </article>
+      
+        <article class="finding finding-split-mobile" id="nalaz-2">
+          
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">02</span>
+          <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
+          <span class="sev-tag sev-med">Brzo poboljšanje</span>
+          
+        </div>
+
+        <h2>Cena (1.990 / 2.380 RSD) se na mobilnom ekranu ponavlja 3 puta istovremeno</h2>
+        <p class="finding-body">Na mobilnoj stranici za &quot;Innature Duo za kosu&quot; ista cena stoji na grafici slike, zatim odmah ispod naslova i još jednom u donjoj lepljivoj traci (gde je podvučena linijom kao link).</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Mobilni snimak stranice proizvoda (390x844): 1990 RSD vidljivo 3 puta na jednom ekranu.</div>
           </div>
+        
 
-          <h2>Cena (1.990 / 2.380 RSD) se na mobilnom ekranu ponavlja 3 puta istovremeno</h2>
-          <p class="finding-body">Na mobilnoj stranici za &quot;Innature Duo za kosu&quot; ista cena stoji na grafici slike, zatim odmah ispod naslova i još jednom u donjoj lepljivoj traci (gde je podvučena linijom kao link).</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Mobilni snimak stranice proizvoda (390x844): 1990 RSD vidljivo 3 puta na jednom ekranu.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Sitno vizuelno ponavljanje na malom ekranu oduzima prostor za kratak opis koristi proizvoda (zašto ovaj šampon radi).</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>U donjoj lepljivoj traci ukloniti podvlačenje cene i prikazati je tek kada kupac skroluje ispod glavne cene.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Sitno vizuelno ponavljanje na malom ekranu oduzima prostor za kratak opis koristi proizvoda (zašto ovaj šampon radi).</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>U donjoj lepljivoj traci ukloniti podvlačenje cene i prikazati je tek kada kupac skroluje ispod glavne cene.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
+      </div>
+    
+          <div class="finding-stage">
+      <figure class="device device-mobile device-compact">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">kedrovaprica.rs</div>
@@ -801,60 +865,50 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_product.png" alt="Mobilna stranica proizvoda · 390px" loading="lazy" />
+          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna stranica proizvoda · 390px</figcaption>
       </figure>
     </div>
-      </article>
-    
-      <article class="finding finding-split" id="nalaz-3">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">03</span>
-            <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
-            <span class="sev-tag sev-med">Brzo poboljšanje</span>
+        </article>
+      
+        <article class="finding " id="nalaz-3">
+          
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">03</span>
+          <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
+          <span class="sev-tag sev-med">Brzo poboljšanje</span>
+          <button type="button" class="ref-shot-btn" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Pogledaj snimak</span></button>
+        </div>
+
+        <h2>Impulsivne porudžbine prirodne kozmetike sa Meta oglasa preko D Express pouzeća</h2>
+        <p class="finding-body">Sa aktivnim Meta Pixelom i duo-paketima kozmetike (tečne bočice od ~2.000 RSD), jedan nepreuzet paket pouzećem preko D Express-a znači duplu poštarinu i rizik oštećenja ambalaže u povratu.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Meta Pixel aktivan + D Express + tečna kozmetika (šampon + regenerator).</div>
           </div>
+        
 
-          <h2>Impulsivne porudžbine prirodne kozmetike sa Meta oglasa preko D Express pouzeća</h2>
-          <p class="finding-body">Sa aktivnim Meta Pixelom i duo-paketima kozmetike (tečne bočice od ~2.000 RSD), jedan nepreuzet paket pouzećem preko D Express-a znači duplu poštarinu i rizik oštećenja ambalaže u povratu.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Meta Pixel aktivan + D Express + tečna kozmetika (šampon + regenerator).</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Dupla poštarina kod paketa od 1.990 RSD može pojesti veći deo marže.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Za porudžbine pouzećem poslati kratku 1-klik potvrdu adrese i stana pre slanja D Express-om.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Dupla poštarina kod paketa od 1.990 RSD može pojesti veći deo marže.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Za porudžbine pouzećem poslati kratku 1-klik potvrdu adrese i stana pre slanja D Express-om.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">kedrovaprica.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak ekrana">
-          <img src="./mobile_product.png" alt="Mobilna stranica proizvoda · 390px" loading="lazy" />
-        </button>
-        <figcaption class="device-cap">Mobilna stranica proizvoda · 390px</figcaption>
-      </figure>
-    </div>
-      </article>
+      </div>
     
-    </section>
+          
+        </article>
+      
+      </section>
+    
 
     
     <section class="section">

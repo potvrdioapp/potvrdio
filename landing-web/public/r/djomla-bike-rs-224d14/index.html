@@ -288,6 +288,22 @@
       flex-direction: column;
       gap: 24px;
     }
+    .findings-sticky-layout {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 28px;
+      align-items: start;
+    }
+    .findings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sticky-stage {
+      position: sticky;
+      top: 76px;
+    }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -295,12 +311,35 @@
       padding: 28px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .finding-split {
+    .finding-split-mobile {
       display: grid;
-      grid-template-columns: 1.3fr 0.85fr;
+      grid-template-columns: minmax(0, 1fr) 292px;
       gap: 32px;
-      align-items: start;
+      align-items: center;
     }
+    .finding-split-desktop {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .ref-shot-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .ref-shot-btn:hover { color: var(--text-1); border-color: var(--border-strong); }
     .finding-head {
       display: flex;
       align-items: center;
@@ -428,14 +467,29 @@
     }
     .chrome-zoom:hover { color: var(--text-1); }
     .device-screen {
+      position: relative;
       display: block;
       width: 100%;
       padding: 0;
       border: 0;
       background: #ffffff;
       cursor: zoom-in;
+      overflow: hidden;
+    }
+    .device-compact .device-screen {
+      max-height: 410px;
+    }
+    .device-mobile:not(.device-compact) .device-screen {
+      max-height: 540px;
     }
     .device-screen img { display: block; width: 100%; height: auto; }
+    .screen-fade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+      pointer-events: none;
+    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -576,7 +630,9 @@
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; gap: 24px; }
-      .finding-split { grid-template-columns: 1fr; gap: 24px; }
+      .finding-split-mobile, .finding-split-desktop, .findings-sticky-layout { grid-template-columns: 1fr; gap: 24px; }
+      .sticky-stage { position: static; max-width: 340px; margin: 0 auto; }
+      .device-mobile { max-width: 340px; margin: 0 auto; }
       .two-notes { grid-template-columns: 1fr; }
       .hero h1 { font-size: 28px; }
       .page { padding: 24px 16px 64px; }
@@ -744,39 +800,43 @@
     </section>
   
 
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      
-      <article class="finding finding-split" id="nalaz-1">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">01</span>
-            <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
-            <span class="sev-tag sev-high">Visok prioritet</span>
+    
+      <section class="findings-wrap" aria-label="Nalazi pregleda">
+        
+        <article class="finding finding-split-desktop" id="nalaz-1">
+          
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">01</span>
+          <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
+          <span class="sev-tag sev-high">Visok prioritet</span>
+          
+        </div>
+
+        <h2>Podrazumevani način plaćanja na checkout-u je na engleskom: &quot;Check payments&quot;</h2>
+        <p class="finding-body">Kada kupac ubaci bicikl u korpu (testirano sa BICIKL BMX 18 - 7.919 RSD) i ode na naplatu, prva i automatski izabrana opcija plaćanja je &quot;Check payments&quot; (američki papirni čekovi, podrazumevana WooCommerce opcija koja je ostala uključena), tek ispod nje je &quot;Plaćanje pouzećem&quot;.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Checkout DOM: payments = [&quot;[DEF] Check payments&quot;, &quot;Plaćanje pouzećem&quot;].</div>
           </div>
+        
 
-          <h2>Podrazumevani način plaćanja na checkout-u je na engleskom: &quot;Check payments&quot;</h2>
-          <p class="finding-body">Kada kupac ubaci bicikl u korpu (testirano sa BICIKL BMX 18 - 7.919 RSD) i ode na naplatu, prva i automatski izabrana opcija plaćanja je &quot;Check payments&quot; (američki papirni čekovi, podrazumevana WooCommerce opcija koja je ostala uključena), tek ispod nje je &quot;Plaćanje pouzećem&quot;.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Checkout DOM: payments = [&quot;[DEF] Check payments&quot;, &quot;Plaćanje pouzećem&quot;].</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Kupci na telefonu vide englesku opciju koju ne razumeju ili greškom naruče preko &quot;Check payments&quot;, što direktno kvari konverziju i pravi zbrku u obradi porudžbina.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>U WooCommerce → Podešavanja → Plaćanja odmah isključiti &quot;Check payments&quot; i ostaviti &quot;Plaćanje pouzećem&quot; kao prvu i jedinu podrazumevanu opciju.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Kupci na telefonu vide englesku opciju koju ne razumeju ili greškom naruče preko &quot;Check payments&quot;, što direktno kvari konverziju i pravi zbrku u obradi porudžbina.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>U WooCommerce → Podešavanja → Plaćanja odmah isključiti &quot;Check payments&quot; i ostaviti &quot;Plaćanje pouzećem&quot; kao prvu i jedinu podrazumevanu opciju.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-desktop">
+      </div>
+    
+          <div class="finding-stage">
+      <figure class="device device-desktop ">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">djomla-bike.rs</div>
@@ -787,43 +847,47 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./desktop_checkout.png" data-zoom-caption="Desktop checkout · 1366px" aria-label="Uvećaj snimak ekrana">
           <img src="./desktop_checkout.png" alt="Desktop checkout · 1366px" loading="lazy" />
+          
         </button>
         <figcaption class="device-cap">Desktop checkout · 1366px</figcaption>
       </figure>
     </div>
-      </article>
-    
-      <article class="finding finding-split" id="nalaz-2">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">02</span>
-            <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
-            <span class="sev-tag sev-high">Visok prioritet</span>
+        </article>
+      
+        <article class="finding finding-split-mobile" id="nalaz-2">
+          
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">02</span>
+          <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
+          <span class="sev-tag sev-high">Visok prioritet</span>
+          
+        </div>
+
+        <h2>Otvorena dupla adresa (26 vidljivih polja / 14 obaveznih) + Okrug zakucan na &quot;Morava&quot;</h2>
+        <p class="finding-body">Na mobilnom checkout-u je opcija za drugu adresu isporuke unapred otvorena, pa kupac vidi čak 26 polja (Ime, Prezime, Ulica, Grad, Poštanski broj se traže DVA PUTA). Uz to, &quot;Okrug (opciono)&quot; je unapred podešen na &quot;Morava&quot; za sve kupce u Srbiji, a početna se učitava 8,2 sekunde.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Checkout DOM + mobilni snimak: 26 vidljivih / 14 obaveznih polja; Okrug = &quot;Morava&quot;; homeLoadMs = 8179 ms; shipping pokazuje i &quot;Besplatna isporuka&quot; i &quot;Fiksna cena: 650,00 RSD&quot; istovremeno.</div>
           </div>
+        
 
-          <h2>Otvorena dupla adresa (26 vidljivih polja / 14 obaveznih) + Okrug zakucan na &quot;Morava&quot;</h2>
-          <p class="finding-body">Na mobilnom checkout-u je opcija za drugu adresu isporuke unapred otvorena, pa kupac vidi čak 26 polja (Ime, Prezime, Ulica, Grad, Poštanski broj se traže DVA PUTA). Uz to, &quot;Okrug (opciono)&quot; je unapred podešen na &quot;Morava&quot; za sve kupce u Srbiji, a početna se učitava 8,2 sekunde.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Checkout DOM + mobilni snimak: 26 vidljivih / 14 obaveznih polja; Okrug = &quot;Morava&quot;; homeLoadMs = 8179 ms; shipping pokazuje i &quot;Besplatna isporuka&quot; i &quot;Fiksna cena: 650,00 RSD&quot; istovremeno.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>26 polja na telefonu je ogroman zid za kupce — većina odustane na pola forme pre nego što uopšte stigne do dugmeta za porudžbinu.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>U WooCommerce → Dostava postaviti da se podrazumevano šalje na adresu naplate (zatvoriti drugu adresu), sakriti Okrug/Državu/Kompaniju i skloniti duplu opciju dostave kada je isporuka besplatna.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>26 polja na telefonu je ogroman zid za kupce — većina odustane na pola forme pre nego što uopšte stigne do dugmeta za porudžbinu.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>U WooCommerce → Dostava postaviti da se podrazumevano šalje na adresu naplate (zatvoriti drugu adresu), sakriti Okrug/Državu/Kompaniju i skloniti duplu opciju dostave kada je isporuka besplatna.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
+      </div>
+    
+          <div class="finding-stage">
+      <figure class="device device-mobile device-compact">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">djomla-bike.rs</div>
@@ -834,60 +898,50 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
+          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
       </figure>
     </div>
-      </article>
-    
-      <article class="finding finding-split" id="nalaz-3">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">03</span>
-            <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
-            <span class="sev-tag sev-high">Visok prioritet</span>
+        </article>
+      
+        <article class="finding " id="nalaz-3">
+          
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">03</span>
+          <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
+          <span class="sev-tag sev-high">Visok prioritet</span>
+          <button type="button" class="ref-shot-btn" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>Pogledaj snimak</span></button>
+        </div>
+
+        <h2>Bez validacije telefona + gabaritne kutije bicikala na pouzeću (i bez GA4/Pixela)</h2>
+        <p class="finding-body">Polje Telefon prihvata i slova bez provere formata, a na sajtu nisu detektovani ni Google Analytics ni Meta Pixel. Kod slanja bicikala iz Čačka u velikim kutijama svaki nepreuzet paket znači skupu povratnu poštarinu.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Checkout DOM test: Telefon prihvatio &quot;abc123&quot; (acceptedLetters: true); hasGA4 = false, hasMetaPixel = false.</div>
           </div>
+        
 
-          <h2>Bez validacije telefona + gabaritne kutije bicikala na pouzeću (i bez GA4/Pixela)</h2>
-          <p class="finding-body">Polje Telefon prihvata i slova bez provere formata, a na sajtu nisu detektovani ni Google Analytics ni Meta Pixel. Kod slanja bicikala iz Čačka u velikim kutijama svaki nepreuzet paket znači skupu povratnu poštarinu.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Checkout DOM test: Telefon prihvatio &quot;abc123&quot; (acceptedLetters: true); hasGA4 = false, hasMetaPixel = false.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Jedan vraćen bicikl u gabaritnoj kutiji stvara visoku duplu poštarinu i danima blokira taj primerak van radnje.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Dodati validaciju broja telefona, brzu 1-klik potvrdu adrese pre pakovanja bicikla i ubaciti GA4/Meta Pixel da merite odakle dolaze kupci.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Jedan vraćen bicikl u gabaritnoj kutiji stvara visoku duplu poštarinu i danima blokira taj primerak van radnje.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Dodati validaciju broja telefona, brzu 1-klik potvrdu adrese pre pakovanja bicikla i ubaciti GA4/Meta Pixel da merite odakle dolaze kupci.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">djomla-bike.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./mobile_checkout.png" data-zoom-caption="Mobilni checkout · 390px" aria-label="Uvećaj snimak ekrana">
-          <img src="./mobile_checkout.png" alt="Mobilni checkout · 390px" loading="lazy" />
-        </button>
-        <figcaption class="device-cap">Mobilni checkout · 390px</figcaption>
-      </figure>
-    </div>
-      </article>
+      </div>
     
-    </section>
+          
+        </article>
+      
+      </section>
+    
 
     
     <section class="section">

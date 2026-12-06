@@ -288,6 +288,22 @@
       flex-direction: column;
       gap: 24px;
     }
+    .findings-sticky-layout {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 28px;
+      align-items: start;
+    }
+    .findings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sticky-stage {
+      position: sticky;
+      top: 76px;
+    }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -295,12 +311,35 @@
       padding: 28px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .finding-split {
+    .finding-split-mobile {
       display: grid;
-      grid-template-columns: 1.3fr 0.85fr;
+      grid-template-columns: minmax(0, 1fr) 292px;
       gap: 32px;
-      align-items: start;
+      align-items: center;
     }
+    .finding-split-desktop {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .ref-shot-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .ref-shot-btn:hover { color: var(--text-1); border-color: var(--border-strong); }
     .finding-head {
       display: flex;
       align-items: center;
@@ -428,14 +467,29 @@
     }
     .chrome-zoom:hover { color: var(--text-1); }
     .device-screen {
+      position: relative;
       display: block;
       width: 100%;
       padding: 0;
       border: 0;
       background: #ffffff;
       cursor: zoom-in;
+      overflow: hidden;
+    }
+    .device-compact .device-screen {
+      max-height: 410px;
+    }
+    .device-mobile:not(.device-compact) .device-screen {
+      max-height: 540px;
     }
     .device-screen img { display: block; width: 100%; height: auto; }
+    .screen-fade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+      pointer-events: none;
+    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -576,7 +630,9 @@
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; gap: 24px; }
-      .finding-split { grid-template-columns: 1fr; gap: 24px; }
+      .finding-split-mobile, .finding-split-desktop, .findings-sticky-layout { grid-template-columns: 1fr; gap: 24px; }
+      .sticky-stage { position: static; max-width: 340px; margin: 0 auto; }
+      .device-mobile { max-width: 340px; margin: 0 auto; }
       .two-notes { grid-template-columns: 1fr; }
       .hero h1 { font-size: 28px; }
       .page { padding: 24px 16px 64px; }
@@ -711,39 +767,43 @@
     </section>
   
 
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      
-      <article class="finding finding-split" id="nalaz-1">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">01</span>
-            <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
-            <span class="sev-tag sev-high">Visok prioritet</span>
+    
+      <section class="findings-wrap" aria-label="Nalazi pregleda">
+        
+        <article class="finding finding-split-mobile" id="nalaz-1">
+          
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">01</span>
+          <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
+          <span class="sev-tag sev-high">Visok prioritet</span>
+          
+        </div>
+
+        <h2>Na sajtu nisu povezani ni Google Analytics (GA4) ni Meta Pixel</h2>
+        <p class="finding-body">U kodu slatkoteka.rs trenutno nisu detektovani ni GA4 ni Meta Pixel.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Tehnička provera: hasGA4 = false, hasMetaPixel = false.</div>
           </div>
+        
 
-          <h2>Na sajtu nisu povezani ni Google Analytics (GA4) ni Meta Pixel</h2>
-          <p class="finding-body">U kodu slatkoteka.rs trenutno nisu detektovani ni GA4 ni Meta Pixel.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Tehnička provera: hasGA4 = false, hasMetaPixel = false.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Za brend sa toliko jakim vizuelnim identitetom i poklon-kutijama bez Meta Pixela gubite ogromnu remarketing publiku pred rođendane, 8. mart i praznike.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Povezati GA4 i Meta Pixel (sa ViewContent, AddToCart i Purchase događajima).</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Za brend sa toliko jakim vizuelnim identitetom i poklon-kutijama bez Meta Pixela gubite ogromnu remarketing publiku pred rođendane, 8. mart i praznike.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Povezati GA4 i Meta Pixel (sa ViewContent, AddToCart i Purchase događajima).</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
+      </div>
+    
+          <div class="finding-stage">
+      <figure class="device device-mobile device-compact">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">slatkoteka.rs</div>
@@ -754,43 +814,47 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
+          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
       </figure>
     </div>
-      </article>
-    
-      <article class="finding finding-split" id="nalaz-2">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">02</span>
-            <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
-            <span class="sev-tag sev-med">Brzo poboljšanje</span>
+        </article>
+      
+        <article class="finding finding-split-mobile" id="nalaz-2">
+          
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">02</span>
+          <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
+          <span class="sev-tag sev-med">Brzo poboljšanje</span>
+          
+        </div>
+
+        <h2>Dugme &quot;Dodaj u korpu&quot; pada ispod prvog ekrana na mobilnoj stranici proizvoda</h2>
+        <p class="finding-body">Na telefonu (390x844) za &quot;Double trouble&quot; (350 RSD) veliki beli prostor oko slike i dekorativna linija sa srcem guraju dugme za korpu ispod donje ivice ekrana.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Mobilni snimak stranice proizvoda (390x844): ispod cene 350 RSD stoji opis, bez CTA dugmeta na prvom ekranu.</div>
           </div>
+        
 
-          <h2>Dugme &quot;Dodaj u korpu&quot; pada ispod prvog ekrana na mobilnoj stranici proizvoda</h2>
-          <p class="finding-body">Na telefonu (390x844) za &quot;Double trouble&quot; (350 RSD) veliki beli prostor oko slike i dekorativna linija sa srcem guraju dugme za korpu ispod donje ivice ekrana.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Mobilni snimak stranice proizvoda (390x844): ispod cene 350 RSD stoji opis, bez CTA dugmeta na prvom ekranu.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Kupci koji slažu kutiju od više krofni na telefonu moraju stalno da skroluju za svaki ukus.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Smanjiti beli razmak iznad i ispod slike za ~20% ili dodati lepljivu donju traku &quot;350 RSD · Dodaj u korpu&quot;.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Kupci koji slažu kutiju od više krofni na telefonu moraju stalno da skroluju za svaki ukus.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Smanjiti beli razmak iznad i ispod slike za ~20% ili dodati lepljivu donju traku &quot;350 RSD · Dodaj u korpu&quot;.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
+      </div>
+    
+          <div class="finding-stage">
+      <figure class="device device-mobile device-compact">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">slatkoteka.rs</div>
@@ -801,13 +865,15 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_product.png" alt="Mobilna stranica proizvoda · 390px" loading="lazy" />
+          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna stranica proizvoda · 390px</figcaption>
       </figure>
     </div>
-      </article>
+        </article>
+      
+      </section>
     
-    </section>
 
     
     <section class="section">

@@ -288,6 +288,22 @@
       flex-direction: column;
       gap: 24px;
     }
+    .findings-sticky-layout {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 28px;
+      align-items: start;
+    }
+    .findings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sticky-stage {
+      position: sticky;
+      top: 76px;
+    }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -295,12 +311,35 @@
       padding: 28px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .finding-split {
+    .finding-split-mobile {
       display: grid;
-      grid-template-columns: 1.3fr 0.85fr;
+      grid-template-columns: minmax(0, 1fr) 292px;
       gap: 32px;
-      align-items: start;
+      align-items: center;
     }
+    .finding-split-desktop {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .ref-shot-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .ref-shot-btn:hover { color: var(--text-1); border-color: var(--border-strong); }
     .finding-head {
       display: flex;
       align-items: center;
@@ -428,14 +467,29 @@
     }
     .chrome-zoom:hover { color: var(--text-1); }
     .device-screen {
+      position: relative;
       display: block;
       width: 100%;
       padding: 0;
       border: 0;
       background: #ffffff;
       cursor: zoom-in;
+      overflow: hidden;
+    }
+    .device-compact .device-screen {
+      max-height: 410px;
+    }
+    .device-mobile:not(.device-compact) .device-screen {
+      max-height: 540px;
     }
     .device-screen img { display: block; width: 100%; height: auto; }
+    .screen-fade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+      pointer-events: none;
+    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -576,7 +630,9 @@
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; gap: 24px; }
-      .finding-split { grid-template-columns: 1fr; gap: 24px; }
+      .finding-split-mobile, .finding-split-desktop, .findings-sticky-layout { grid-template-columns: 1fr; gap: 24px; }
+      .sticky-stage { position: static; max-width: 340px; margin: 0 auto; }
+      .device-mobile { max-width: 340px; margin: 0 auto; }
       .two-notes { grid-template-columns: 1fr; }
       .hero h1 { font-size: 28px; }
       .page { padding: 24px 16px 64px; }
@@ -706,39 +762,116 @@
     </section>
   
 
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      
-      <article class="finding finding-split" id="nalaz-1">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">01</span>
-            <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
-            <span class="sev-tag sev-high">Visok prioritet</span>
+    
+      <section class="findings-sticky-layout" aria-label="Nalazi pregleda">
+        <div class="findings-stack">
+          
+            <article class="finding" id="nalaz-1">
+              
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">01</span>
+          <span class="cat-tag"><i style="background:#60a5fa"></i>Mobilno iskustvo</span>
+          <span class="sev-tag sev-high">Visok prioritet</span>
+          
+        </div>
+
+        <h2>Dugme za prihvatanje kolačića na dnu mobilnog ekrana je odsečeno</h2>
+        <p class="finding-body">Na mobilnoj početnoj stranici (390x844) beli cookie baner na dnu ekrana prikazuje tekst, ali je tamno dugme za potvrdu odsečeno na donjoj ivici ekrana, dok je i donja ivica zlatnog logotipa &quot;MEY HOME&quot; blago isečena linijom headera.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Mobilni snimak početne (390x844): dugme cookie banera isečeno na samom dnu; linija headera dodiruje/seče dno slova &quot;MEY HOME&quot;.</div>
           </div>
+        
 
-          <h2>Dugme za prihvatanje kolačića na dnu mobilnog ekrana je odsečeno</h2>
-          <p class="finding-body">Na mobilnoj početnoj stranici (390x844) beli cookie baner na dnu ekrana prikazuje tekst, ali je tamno dugme za potvrdu odsečeno na donjoj ivici ekrana, dok je i donja ivica zlatnog logotipa &quot;MEY HOME&quot; blago isečena linijom headera.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Mobilni snimak početne (390x844): dugme cookie banera isečeno na samom dnu; linija headera dodiruje/seče dno slova &quot;MEY HOME&quot;.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Posetioci na telefonu teže zatvaraju baner za kolačiće koji zauzima donju petinu ekrana, a sitni rezovi kvare inače veoma lep butik dizajn.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Smanjiti vertikalni padding cookie banera na mobilnom da dugme &quot;Prihvatam&quot; stane celo i dodati 4-6px prostora ispod logotipa u headeru.</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Posetioci na telefonu teže zatvaraju baner za kolačiće koji zauzima donju petinu ekrana, a sitni rezovi kvare inače veoma lep butik dizajn.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Smanjiti vertikalni padding cookie banera na mobilnom da dugme &quot;Prihvatam&quot; stane celo i dodati 4-6px prostora ispod logotipa u headeru.</p>
           </div>
         </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
+      </div>
+    
+            </article>
+          
+            <article class="finding" id="nalaz-2">
+              
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">02</span>
+          <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
+          <span class="sev-tag sev-med">Brzo poboljšanje</span>
+          
+        </div>
+
+        <h2>U mobilnom headeru nema ikonice ni polja za pretragu</h2>
+        <p class="finding-body">Na vrhu mobilne stranice stoje samo meni (levo), logo i korpa (desno), bez vidljive lupe za pretragu po dimenziji posteljine ili tepiha (npr. 200x220).</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Mobilni snimak početne: header sadrži samo hamburger meni i korpu, bez search ikonice.</div>
+          </div>
+        
+
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Kupci kućnog tekstila često tačno znaju koju dimenziju traže; bez brze pretrage teže dolaze do proizvoda na telefonu.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Dodati ikonicu lupe pored korpe u mobilnom headeru (Woodmart ima tu opciju jednim klikom).</p>
+          </div>
+        </div>
+      </div>
+    
+            </article>
+          
+            <article class="finding" id="nalaz-3">
+              
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">03</span>
+          <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
+          <span class="sev-tag sev-med">Brzo poboljšanje</span>
+          
+        </div>
+
+        <h2>Gabaritni paketi (tepisi, posteljine, prekrivači) preko AKS-a nose visok trošak povrata</h2>
+        <p class="finding-body">Na stranici isporuke naveden je AKS kurir. Kod tepiha, staza i teških setova posteljina sa Meta oglasa, jedan nepreuzet paket pouzećem stvara skupu duplu poštarinu zbog velikog gabarita.</p>
+
+        
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">Shipping page: AKS kurir + Meta Pixel aktivan + gabaritan asortiman (tepisi, posteljine).</div>
+          </div>
+        
+
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>Kod većih paketa kućnog tekstila povratna poštarina može potpuno da obriše zaradu sa te porudžbine.</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>Za veće porudžbine pouzećem uvesti brzu 1-klik potvrdu adrese i termina dostave pre nego što AKS preuzme paket.</p>
+          </div>
+        </div>
+      </div>
+    
+            </article>
+          
+        </div>
+        <aside class="sticky-stage">
+          
+      <figure class="device device-mobile ">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">meyhome.rs</div>
@@ -749,107 +882,14 @@
         </div>
         <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
           <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
+          <span class="screen-fade" aria-hidden="true"></span>
         </button>
         <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
       </figure>
-    </div>
-      </article>
     
-      <article class="finding finding-split" id="nalaz-2">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">02</span>
-            <span class="cat-tag"><i style="background:#a78bfa"></i>Checkout i konverzija</span>
-            <span class="sev-tag sev-med">Brzo poboljšanje</span>
-          </div>
-
-          <h2>U mobilnom headeru nema ikonice ni polja za pretragu</h2>
-          <p class="finding-body">Na vrhu mobilne stranice stoje samo meni (levo), logo i korpa (desno), bez vidljive lupe za pretragu po dimenziji posteljine ili tepiha (npr. 200x220).</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Mobilni snimak početne: header sadrži samo hamburger meni i korpu, bez search ikonice.</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Kupci kućnog tekstila često tačno znaju koju dimenziju traže; bez brze pretrage teže dolaze do proizvoda na telefonu.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Dodati ikonicu lupe pored korpe u mobilnom headeru (Woodmart ima tu opciju jednim klikom).</p>
-            </div>
-          </div>
-        </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">meyhome.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
-          <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
-        </button>
-        <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
-      </figure>
-    </div>
-      </article>
+        </aside>
+      </section>
     
-      <article class="finding finding-split" id="nalaz-3">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">03</span>
-            <span class="cat-tag"><i style="background:#f59e0b"></i>Pouzeće i dostava</span>
-            <span class="sev-tag sev-med">Brzo poboljšanje</span>
-          </div>
-
-          <h2>Gabaritni paketi (tepisi, posteljine, prekrivači) preko AKS-a nose visok trošak povrata</h2>
-          <p class="finding-body">Na stranici isporuke naveden je AKS kurir. Kod tepiha, staza i teških setova posteljina sa Meta oglasa, jedan nepreuzet paket pouzećem stvara skupu duplu poštarinu zbog velikog gabarita.</p>
-
-          
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">Shipping page: AKS kurir + Meta Pixel aktivan + gabaritan asortiman (tepisi, posteljine).</div>
-            </div>
-          
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>Kod većih paketa kućnog tekstila povratna poštarina može potpuno da obriše zaradu sa te porudžbine.</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>Za veće porudžbine pouzećem uvesti brzu 1-klik potvrdu adrese i termina dostave pre nego što AKS preuzme paket.</p>
-            </div>
-          </div>
-        </div>
-        <div class="finding-stage">
-      <figure class="device device-mobile">
-        <div class="device-chrome">
-          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="chrome-url">meyhome.rs</div>
-          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Uvećaj</span>
-          </button>
-        </div>
-        <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
-          <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
-        </button>
-        <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
-      </figure>
-    </div>
-      </article>
-    
-    </section>
 
     
     <section class="section">

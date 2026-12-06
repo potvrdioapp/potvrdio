@@ -123,13 +123,13 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     return 'Mobilna početna stranica · 390px';
   };
 
-  const renderDevice = (key) => {
+  const renderDevice = (key, { compact = false } = {}) => {
     const src = getImgSrc(key);
     if (!src) return '';
     const isDesktop = key === 'desktop_checkout';
     const caption = getCaption(key);
     return `
-      <figure class="device ${isDesktop ? 'device-desktop' : 'device-mobile'}">
+      <figure class="device ${isDesktop ? 'device-desktop' : 'device-mobile'} ${compact ? 'device-compact' : ''}">
         <div class="device-chrome">
           <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="chrome-url">${esc(cleanDomain)}</div>
@@ -140,6 +140,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
         </div>
         <button type="button" class="device-screen" data-zoom-src="${src}" data-zoom-caption="${esc(caption)}" aria-label="Uvećaj snimak ekrana">
           <img src="${src}" alt="${esc(caption)}" loading="lazy" />
+          ${!isDesktop ? '<span class="screen-fade" aria-hidden="true"></span>' : ''}
         </button>
         <figcaption class="device-cap">${esc(caption)}</figcaption>
       </figure>
@@ -197,45 +198,93 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     </section>
   ` : '';
 
-  const findingsHtml = findings.map((f, idx) => {
+  // Determine unique valid screenshot keys used by findings
+  const uniqueShotKeys = Array.from(new Set(
+    findings.map(f => f.screenshot_key).filter(k => k && screenshots[k])
+  ));
+  const useStickySingleShot = uniqueShotKeys.length === 1 && findings.length >= 2;
+  const shownShotKeys = new Set();
+
+  const renderFindingBody = (f, idx, refShotKey = null) => {
     const cat = CATEGORY_META[f.category] || CATEGORY_META.checkout_cro;
-    const shotHtml = f.screenshot_key && screenshots[f.screenshot_key] ? renderDevice(f.screenshot_key) : '';
     const num = String(idx + 1).padStart(2, '0');
+    const refSrc = refShotKey ? getImgSrc(refShotKey) : '';
+    const refCap = refShotKey ? getCaption(refShotKey) : '';
 
     return `
-      <article class="finding ${shotHtml ? 'finding-split' : ''}" id="nalaz-${idx + 1}">
-        <div class="finding-content">
-          <div class="finding-head">
-            <span class="ruler-num">${num}</span>
-            <span class="cat-tag"><i style="background:${cat.dot}"></i>${esc(cat.label)}</span>
-            <span class="sev-tag ${f.severity === 'high' ? 'sev-high' : 'sev-med'}">${f.severity === 'high' ? 'Visok prioritet' : 'Brzo poboljšanje'}</span>
+      <div class="finding-content">
+        <div class="finding-head">
+          <span class="ruler-num">${num}</span>
+          <span class="cat-tag"><i style="background:${cat.dot}"></i>${esc(cat.label)}</span>
+          <span class="sev-tag ${f.severity === 'high' ? 'sev-high' : 'sev-med'}">${f.severity === 'high' ? 'Visok prioritet' : 'Brzo poboljšanje'}</span>
+          ${refSrc ? `<button type="button" class="ref-shot-btn" data-zoom-src="${refSrc}" data-zoom-caption="${esc(refCap)}">${ICONS.zoom}<span>Pogledaj snimak</span></button>` : ''}
+        </div>
+
+        <h2>${esc(f.title_sr)}</h2>
+        <p class="finding-body">${esc(f.detail_sr)}</p>
+
+        ${f.evidence ? `
+          <div class="obs-block">
+            <div class="obs-label">Zabeleženo tokom testa</div>
+            <div class="obs-val">${esc(f.evidence)}</div>
           </div>
+        ` : ''}
 
-          <h2>${esc(f.title_sr)}</h2>
-          <p class="finding-body">${esc(f.detail_sr)}</p>
-
-          ${f.evidence ? `
-            <div class="obs-block">
-              <div class="obs-label">Zabeleženo tokom testa</div>
-              <div class="obs-val">${esc(f.evidence)}</div>
-            </div>
-          ` : ''}
-
-          <div class="two-notes">
-            <div class="note-col">
-              <div class="note-title note-impact">Zašto je važno</div>
-              <p>${esc(f.business_impact_sr)}</p>
-            </div>
-            <div class="note-col">
-              <div class="note-title note-fix">Kako rešiti</div>
-              <p>${esc(f.quick_fix_sr)}</p>
-            </div>
+        <div class="two-notes">
+          <div class="note-col">
+            <div class="note-title note-impact">Zašto je važno</div>
+            <p>${esc(f.business_impact_sr)}</p>
+          </div>
+          <div class="note-col">
+            <div class="note-title note-fix">Kako rešiti</div>
+            <p>${esc(f.quick_fix_sr)}</p>
           </div>
         </div>
-        ${shotHtml ? `<div class="finding-stage">${shotHtml}</div>` : ''}
-      </article>
+      </div>
     `;
-  }).join('');
+  };
+
+  let findingsSectionHtml = '';
+  if (useStickySingleShot) {
+    const singleKey = uniqueShotKeys[0];
+    findingsSectionHtml = `
+      <section class="findings-sticky-layout" aria-label="Nalazi pregleda">
+        <div class="findings-stack">
+          ${findings.map((f, idx) => `
+            <article class="finding" id="nalaz-${idx + 1}">
+              ${renderFindingBody(f, idx, null)}
+            </article>
+          `).join('')}
+        </div>
+        <aside class="sticky-stage">
+          ${renderDevice(singleKey)}
+        </aside>
+      </section>
+    `;
+  } else {
+    const findingsHtml = findings.map((f, idx) => {
+      const k = f.screenshot_key && screenshots[f.screenshot_key] ? f.screenshot_key : null;
+      const showInlineShot = k && !shownShotKeys.has(k);
+      if (showInlineShot) shownShotKeys.add(k);
+      const isDesktopShot = k === 'desktop_checkout';
+      const splitClass = showInlineShot
+        ? (isDesktopShot ? 'finding-split-desktop' : 'finding-split-mobile')
+        : '';
+
+      return `
+        <article class="finding ${splitClass}" id="nalaz-${idx + 1}">
+          ${renderFindingBody(f, idx, (!showInlineShot && k) ? k : null)}
+          ${showInlineShot ? `<div class="finding-stage">${renderDevice(k, { compact: !isDesktopShot })}</div>` : ''}
+        </article>
+      `;
+    }).join('');
+
+    findingsSectionHtml = `
+      <section class="findings-wrap" aria-label="Nalazi pregleda">
+        ${findingsHtml}
+      </section>
+    `;
+  }
 
   const checklistHtml = findings.length ? `
     <section class="section">
@@ -548,6 +597,22 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       flex-direction: column;
       gap: 24px;
     }
+    .findings-sticky-layout {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 28px;
+      align-items: start;
+    }
+    .findings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sticky-stage {
+      position: sticky;
+      top: 76px;
+    }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -555,12 +620,35 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       padding: 28px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .finding-split {
+    .finding-split-mobile {
       display: grid;
-      grid-template-columns: 1.3fr 0.85fr;
+      grid-template-columns: minmax(0, 1fr) 292px;
       gap: 32px;
-      align-items: start;
+      align-items: center;
     }
+    .finding-split-desktop {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .ref-shot-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .ref-shot-btn:hover { color: var(--text-1); border-color: var(--border-strong); }
     .finding-head {
       display: flex;
       align-items: center;
@@ -688,14 +776,29 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     }
     .chrome-zoom:hover { color: var(--text-1); }
     .device-screen {
+      position: relative;
       display: block;
       width: 100%;
       padding: 0;
       border: 0;
       background: #ffffff;
       cursor: zoom-in;
+      overflow: hidden;
+    }
+    .device-compact .device-screen {
+      max-height: 410px;
+    }
+    .device-mobile:not(.device-compact) .device-screen {
+      max-height: 540px;
     }
     .device-screen img { display: block; width: 100%; height: auto; }
+    .screen-fade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+      pointer-events: none;
+    }
     .device-cap {
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
@@ -836,7 +939,9 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; gap: 24px; }
-      .finding-split { grid-template-columns: 1fr; gap: 24px; }
+      .finding-split-mobile, .finding-split-desktop, .findings-sticky-layout { grid-template-columns: 1fr; gap: 24px; }
+      .sticky-stage { position: static; max-width: 340px; margin: 0 auto; }
+      .device-mobile { max-width: 340px; margin: 0 auto; }
       .two-notes { grid-template-columns: 1fr; }
       .hero h1 { font-size: 28px; }
       .page { padding: 24px 16px 64px; }
@@ -913,9 +1018,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
 
     ${strengthsHtml}
 
-    <section class="findings-wrap" aria-label="Nalazi pregleda">
-      ${findingsHtml}
-    </section>
+    ${findingsSectionHtml}
 
     ${checklistHtml}
 
