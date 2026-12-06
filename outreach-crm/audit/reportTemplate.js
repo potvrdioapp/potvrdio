@@ -21,6 +21,8 @@ const ICONS = {
   zoom: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>',
   printer: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   phone: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  chevLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
   brandMark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C7.03 3 3 6.58 3 11c0 2.18.98 4.16 2.57 5.6L4.5 21l4.74-1.66c.88.24 1.8.36 2.76.36 4.97 0 9-3.58 9-8s-4.03-8.7-9-8.7Z" stroke="#361f6f" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 11.4 10.9 13.8 15.8 8.9" stroke="#16a34a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 
@@ -198,21 +200,29 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
   ` : '';
 
   const getShortLabel = (key) => {
-    if (key === 'mobile_checkout') return 'Mobilni checkout';
-    if (key === 'desktop_checkout') return 'Desktop checkout';
-    if (key === 'mobile_product') return 'Stranica proizvoda';
-    return 'Početna (mobilni)';
+    if (key === 'mobile_checkout') return 'Checkout';
+    if (key === 'desktop_checkout') return 'Desktop';
+    if (key === 'mobile_product') return 'Proizvod';
+    return 'Početna';
   };
 
-  // Collect unique valid screenshot keys used by findings (prefer mobile first so right column matches left stack height)
-  const rawShotKeys = Array.from(new Set(
-    findings.map(f => f.screenshot_key).filter(k => k && screenshots[k])
-  ));
-  const uniqueShotKeys = rawShotKeys.sort((a, b) => {
-    const aMob = a.startsWith('mobile_') ? 0 : 1;
-    const bMob = b.startsWith('mobile_') ? 0 : 1;
-    return aMob - bMob;
-  });
+  // Include ALL captured screenshots in customer-journey order so the store owner sees the entire tested flow
+  const JOURNEY_ORDER = ['mobile_home', 'mobile_product', 'mobile_checkout', 'desktop_checkout'];
+  const allShotKeys = JOURNEY_ORDER.filter(k => screenshots[k]);
+  for (const k of Object.keys(screenshots)) {
+    if (screenshots[k] && !allShotKeys.includes(k)) allShotKeys.push(k);
+  }
+
+  // Pick initial active slide: prefer first mobile screenshot referenced in findings so opening height is balanced
+  const findingMobileShot = findings
+    .map(f => f.screenshot_key)
+    .find(k => k && k.startsWith('mobile_') && allShotKeys.includes(k));
+  const initialShotKey = findingMobileShot
+    || (allShotKeys.includes('mobile_checkout') ? 'mobile_checkout' : null)
+    || allShotKeys.find(k => k.startsWith('mobile_'))
+    || allShotKeys[0]
+    || null;
+  const initialIndex = Math.max(0, allShotKeys.indexOf(initialShotKey));
 
   const isNonVisualFinding = (f) => {
     const txt = ((f.title_sr || '') + ' ' + (f.detail_sr || '')).toLowerCase();
@@ -233,7 +243,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
             <span class="ruler-num">${num}</span>
             <span class="cat-tag"><i style="background:${cat.dot}"></i>${esc(cat.label)}</span>
             <span class="sev-tag ${f.severity === 'high' ? 'sev-high' : 'sev-med'}">${f.severity === 'high' ? 'Visok prioritet' : 'Brzo poboljšanje'}</span>
-            ${k ? `<button type="button" class="ref-shot-btn" data-select-shot="${esc(k)}">${ICONS.zoom}<span>${esc(getShortLabel(k))}</span></button>` : ''}
+            ${k ? `<button type="button" class="ref-shot-btn" data-select-shot="${esc(k)}">${ICONS.zoom}<span>${esc(getCaption(k).split(' · ')[0])}</span></button>` : ''}
           </div>
 
           <h2>${esc(f.title_sr)}</h2>
@@ -254,24 +264,37 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
     `;
   };
 
-  const stageHtml = uniqueShotKeys.length ? `
-    <aside class="sticky-stage" aria-label="Snimci ekrana sa testa">
-      ${uniqueShotKeys.length > 1 ? `
-        <div class="shot-tabs" role="tablist">
-          ${uniqueShotKeys.map((k, i) => `
-            <button type="button" class="shot-tab ${i === 0 ? 'is-active' : ''}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-shot-tab="${esc(k)}">
-              ${esc(getShortLabel(k))}
-            </button>
-          `).join('')}
+  const stageHtml = allShotKeys.length ? `
+    <aside class="sticky-stage" aria-label="Snimci ekrana sa testa" data-shot-order="${esc(allShotKeys.join(','))}">
+      ${allShotKeys.length > 1 ? `
+        <div class="slider-bar">
+          <span class="slider-title">Snimci sa testa</span>
+          <div class="slider-controls">
+            <button type="button" class="slider-nav" id="shotPrev" aria-label="Prethodni snimak">${ICONS.chevLeft}</button>
+            <span class="slider-count" id="shotCounter">${initialIndex + 1} / ${allShotKeys.length}</span>
+            <button type="button" class="slider-nav" id="shotNext" aria-label="Sledeći snimak">${ICONS.chevRight}</button>
+          </div>
         </div>
       ` : ''}
       <div class="shot-panels">
-        ${uniqueShotKeys.map((k, i) => `
-          <div class="shot-panel ${i === 0 ? 'is-active' : ''}" data-shot-panel="${esc(k)}">
+        ${allShotKeys.map((k) => `
+          <div class="shot-panel ${k === initialShotKey ? 'is-active' : ''}" data-shot-panel="${esc(k)}">
             ${renderDevice(k)}
           </div>
         `).join('')}
       </div>
+      ${allShotKeys.length > 1 ? `
+        <div class="shot-thumbs" role="tablist" aria-label="Izbor snimka ekrana" style="grid-template-columns: repeat(${allShotKeys.length}, minmax(0, 1fr));">
+          ${allShotKeys.map((k) => `
+            <button type="button" class="shot-thumb ${k === initialShotKey ? 'is-active' : ''}" role="tab" aria-selected="${k === initialShotKey ? 'true' : 'false'}" data-shot-tab="${esc(k)}">
+              <span class="thumb-img-wrap">
+                <img src="${getImgSrc(k)}" alt="${esc(getShortLabel(k))}" loading="lazy" />
+              </span>
+              <span class="thumb-label">${esc(getShortLabel(k))}</span>
+            </button>
+          `).join('')}
+        </div>
+      ` : ''}
     </aside>
   ` : '';
 
@@ -281,7 +304,7 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
         <span class="sec-index">01</span>
         <span class="sec-title">Ključni nalazi sa mobilnog i checkout testa</span>
       </div>
-      <div class="${uniqueShotKeys.length ? 'findings-sticky-layout' : 'findings-wrap'}">
+      <div class="${allShotKeys.length ? 'findings-sticky-layout' : 'findings-wrap'}">
         <div class="findings-stack">
           ${findings.map((f, idx) => renderFindingCard(f, idx)).join('')}
         </div>
@@ -618,39 +641,97 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       flex-direction: column;
       gap: 10px;
     }
-    .shot-tabs {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: 4px;
-      background: var(--surface-2);
+    .slider-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 4px;
     }
-    .shot-tab {
-      border: 0;
-      background: transparent;
-      color: var(--text-2);
-      font-family: inherit;
-      font-size: 12px;
+    .slider-title {
+      font-size: 12.5px;
       font-weight: 500;
-      padding: 6px 8px;
+      color: var(--text-2);
+    }
+    .slider-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slider-nav {
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-1);
       cursor: pointer;
-      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+      padding: 0;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .slider-nav:hover { background: var(--surface-2); }
+    .slider-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-2);
+      min-width: 36px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .shot-panel { display: none; }
+    .shot-panel.is-active { display: block; }
+    .shot-thumbs {
+      display: grid;
+      gap: 6px;
+    }
+    .shot-thumb {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .shot-thumb:hover { border-color: var(--border-strong); }
+    .shot-thumb.is-active {
+      border-color: var(--text-1);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+    .thumb-img-wrap {
+      display: block;
+      width: 100%;
+      height: 56px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .thumb-img-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+    .thumb-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-2);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .shot-tab:hover { color: var(--text-1); }
-    .shot-tab.is-active {
-      background: var(--surface);
-      color: var(--text-1);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-    }
-    .shot-panel { display: none; }
-    .shot-panel.is-active { display: block; }
+    .shot-thumb.is-active .thumb-label { color: var(--text-1); }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1082,8 +1163,15 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
       lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
+      var stage = document.querySelector('[data-shot-order]');
+      var order = stage ? stage.getAttribute('data-shot-order').split(',').filter(Boolean) : [];
+      var counterEl = document.getElementById('shotCounter');
+      var currentIdx = 0;
+
       function selectShot(key) {
         if (!key) return;
+        var idx = order.indexOf(key);
+        if (idx !== -1) currentIdx = idx;
         document.querySelectorAll('[data-shot-tab]').forEach(function (t) {
           var active = t.getAttribute('data-shot-tab') === key;
           t.classList.toggle('is-active', active);
@@ -1091,6 +1179,32 @@ function renderShareableReportHtml({ store, audit, staticAssets = false }) {
         });
         document.querySelectorAll('[data-shot-panel]').forEach(function (p) {
           p.classList.toggle('is-active', p.getAttribute('data-shot-panel') === key);
+        });
+        if (counterEl && order.length) {
+          counterEl.textContent = (currentIdx + 1) + ' / ' + order.length;
+        }
+      }
+
+      // Initialize currentIdx from active panel
+      var activePanel = document.querySelector('.shot-panel.is-active');
+      if (activePanel && order.length) {
+        var initKey = activePanel.getAttribute('data-shot-panel');
+        var initIdx = order.indexOf(initKey);
+        if (initIdx !== -1) currentIdx = initIdx;
+      }
+
+      var prevBtn = document.getElementById('shotPrev');
+      var nextBtn = document.getElementById('shotNext');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          if (!order.length) return;
+          selectShot(order[(currentIdx - 1 + order.length) % order.length]);
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          if (!order.length) return;
+          selectShot(order[(currentIdx + 1) % order.length]);
         });
       }
 

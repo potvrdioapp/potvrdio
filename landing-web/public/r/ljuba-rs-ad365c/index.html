@@ -305,39 +305,97 @@
       flex-direction: column;
       gap: 10px;
     }
-    .shot-tabs {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: 4px;
-      background: var(--surface-2);
+    .slider-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 4px;
     }
-    .shot-tab {
-      border: 0;
-      background: transparent;
-      color: var(--text-2);
-      font-family: inherit;
-      font-size: 12px;
+    .slider-title {
+      font-size: 12.5px;
       font-weight: 500;
-      padding: 6px 8px;
+      color: var(--text-2);
+    }
+    .slider-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slider-nav {
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-1);
       cursor: pointer;
-      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+      padding: 0;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .slider-nav:hover { background: var(--surface-2); }
+    .slider-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-2);
+      min-width: 36px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .shot-panel { display: none; }
+    .shot-panel.is-active { display: block; }
+    .shot-thumbs {
+      display: grid;
+      gap: 6px;
+    }
+    .shot-thumb {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .shot-thumb:hover { border-color: var(--border-strong); }
+    .shot-thumb.is-active {
+      border-color: var(--text-1);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+    .thumb-img-wrap {
+      display: block;
+      width: 100%;
+      height: 56px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .thumb-img-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+    .thumb-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-2);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .shot-tab:hover { color: var(--text-1); }
-    .shot-tab.is-active {
-      background: var(--surface);
-      color: var(--text-1);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-    }
-    .shot-panel { display: none; }
-    .shot-panel.is-active { display: block; }
+    .shot-thumb.is-active .thumb-label { color: var(--text-1); }
     .finding {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -897,21 +955,56 @@
     
         </div>
         
-    <aside class="sticky-stage" aria-label="Snimci ekrana sa testa">
+    <aside class="sticky-stage" aria-label="Snimci ekrana sa testa" data-shot-order="mobile_home,mobile_product,mobile_checkout,desktop_checkout">
       
-        <div class="shot-tabs" role="tablist">
-          
-            <button type="button" class="shot-tab is-active" role="tab" aria-selected="true" data-shot-tab="mobile_checkout">
-              Mobilni checkout
-            </button>
-          
-            <button type="button" class="shot-tab " role="tab" aria-selected="false" data-shot-tab="desktop_checkout">
-              Desktop checkout
-            </button>
-          
+        <div class="slider-bar">
+          <span class="slider-title">Snimci sa testa</span>
+          <div class="slider-controls">
+            <button type="button" class="slider-nav" id="shotPrev" aria-label="Prethodni snimak"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <span class="slider-count" id="shotCounter">3 / 4</span>
+            <button type="button" class="slider-nav" id="shotNext" aria-label="Sledeći snimak"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+          </div>
         </div>
       
       <div class="shot-panels">
+        
+          <div class="shot-panel " data-shot-panel="mobile_home">
+            
+      <figure class="device device-mobile">
+        <div class="device-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="chrome-url">ljuba.rs</div>
+          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <span>Uvećaj</span>
+          </button>
+        </div>
+        <button type="button" class="device-screen" data-zoom-src="./mobile_home.png" data-zoom-caption="Mobilna početna stranica · 390px" aria-label="Uvećaj snimak ekrana">
+          <img src="./mobile_home.png" alt="Mobilna početna stranica · 390px" loading="lazy" />
+        </button>
+        <figcaption class="device-cap">Mobilna početna stranica · 390px</figcaption>
+      </figure>
+    
+          </div>
+        
+          <div class="shot-panel " data-shot-panel="mobile_product">
+            
+      <figure class="device device-mobile">
+        <div class="device-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="chrome-url">ljuba.rs</div>
+          <button type="button" class="chrome-zoom" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <span>Uvećaj</span>
+          </button>
+        </div>
+        <button type="button" class="device-screen" data-zoom-src="./mobile_product.png" data-zoom-caption="Mobilna stranica proizvoda · 390px" aria-label="Uvećaj snimak ekrana">
+          <img src="./mobile_product.png" alt="Mobilna stranica proizvoda · 390px" loading="lazy" />
+        </button>
+        <figcaption class="device-cap">Mobilna stranica proizvoda · 390px</figcaption>
+      </figure>
+    
+          </div>
         
           <div class="shot-panel is-active" data-shot-panel="mobile_checkout">
             
@@ -952,6 +1045,39 @@
           </div>
         
       </div>
+      
+        <div class="shot-thumbs" role="tablist" aria-label="Izbor snimka ekrana" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          
+            <button type="button" class="shot-thumb " role="tab" aria-selected="false" data-shot-tab="mobile_home">
+              <span class="thumb-img-wrap">
+                <img src="./mobile_home.png" alt="Početna" loading="lazy" />
+              </span>
+              <span class="thumb-label">Početna</span>
+            </button>
+          
+            <button type="button" class="shot-thumb " role="tab" aria-selected="false" data-shot-tab="mobile_product">
+              <span class="thumb-img-wrap">
+                <img src="./mobile_product.png" alt="Proizvod" loading="lazy" />
+              </span>
+              <span class="thumb-label">Proizvod</span>
+            </button>
+          
+            <button type="button" class="shot-thumb is-active" role="tab" aria-selected="true" data-shot-tab="mobile_checkout">
+              <span class="thumb-img-wrap">
+                <img src="./mobile_checkout.png" alt="Checkout" loading="lazy" />
+              </span>
+              <span class="thumb-label">Checkout</span>
+            </button>
+          
+            <button type="button" class="shot-thumb " role="tab" aria-selected="false" data-shot-tab="desktop_checkout">
+              <span class="thumb-img-wrap">
+                <img src="./desktop_checkout.png" alt="Desktop" loading="lazy" />
+              </span>
+              <span class="thumb-label">Desktop</span>
+            </button>
+          
+        </div>
+      
     </aside>
   
       </div>
@@ -1042,8 +1168,15 @@
       lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
+      var stage = document.querySelector('[data-shot-order]');
+      var order = stage ? stage.getAttribute('data-shot-order').split(',').filter(Boolean) : [];
+      var counterEl = document.getElementById('shotCounter');
+      var currentIdx = 0;
+
       function selectShot(key) {
         if (!key) return;
+        var idx = order.indexOf(key);
+        if (idx !== -1) currentIdx = idx;
         document.querySelectorAll('[data-shot-tab]').forEach(function (t) {
           var active = t.getAttribute('data-shot-tab') === key;
           t.classList.toggle('is-active', active);
@@ -1051,6 +1184,32 @@
         });
         document.querySelectorAll('[data-shot-panel]').forEach(function (p) {
           p.classList.toggle('is-active', p.getAttribute('data-shot-panel') === key);
+        });
+        if (counterEl && order.length) {
+          counterEl.textContent = (currentIdx + 1) + ' / ' + order.length;
+        }
+      }
+
+      // Initialize currentIdx from active panel
+      var activePanel = document.querySelector('.shot-panel.is-active');
+      if (activePanel && order.length) {
+        var initKey = activePanel.getAttribute('data-shot-panel');
+        var initIdx = order.indexOf(initKey);
+        if (initIdx !== -1) currentIdx = initIdx;
+      }
+
+      var prevBtn = document.getElementById('shotPrev');
+      var nextBtn = document.getElementById('shotNext');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          if (!order.length) return;
+          selectShot(order[(currentIdx - 1 + order.length) % order.length]);
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          if (!order.length) return;
+          selectShot(order[(currentIdx + 1) % order.length]);
         });
       }
 

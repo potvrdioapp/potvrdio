@@ -33,15 +33,9 @@ for (const row of rows) {
   const outDir = path.join(landingReportsDir, audit.slug);
   fs.mkdirSync(outDir, { recursive: true });
 
-  // Copy only screenshots referenced in findings
-  const usedKeys = new Set(
-    (audit.analysis.findings || [])
-      .map(f => f.screenshot_key)
-      .filter(Boolean)
-  );
+  // Copy all captured screenshots for this audit so the merchant can inspect the entire tested flow
   const shots = audit.screenshots || {};
-  for (const key of usedKeys) {
-    const rel = shots[key];
+  for (const [key, rel] of Object.entries(shots)) {
     if (!rel) continue;
     const src = path.join(AUDITS_DIR, rel);
     if (fs.existsSync(src)) {
