@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Kratak pregled checkout-a · Kafa Amigo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .brand strong { color: var(--ink); }
+    .print-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #1e293b; }
+    .wrap {
+      max-width: 960px;
+      margin: 28px auto 64px;
+      padding: 0 20px;
+    }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .meta-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-row a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+    }
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #059669;
+      margin-bottom: 14px;
+    }
+    .strength-list { display: grid; gap: 12px; }
+    .strength-item { display: flex; gap: 12px; align-items: flex-start; }
+    .strength-item .check {
+      width: 22px; height: 22px; border-radius: 999px;
+      background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+    }
+    .strength-item strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .strength-item p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .finding.has-shot {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .finding-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .num { font-size: 12px; font-weight: 800; color: #94a3b8; font-variant-numeric: tabular-nums; }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid;
+    }
+    .pill.high { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    .finding h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
+    .finding .lead { margin: 0 0 14px; font-size: 14px; color: #334155; }
+    .box {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .box p { margin: 4px 0 0; color: #334155; }
+    .box-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .box.evidence { background: #f8fafc; border: 1px solid #e2e8f0; }
+    .box.evidence .box-label { color: #475569; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .box.impact { background: #fffbeb; border: 1px solid #fde68a; margin-bottom: 0; }
+    .box.impact .box-label { color: #b45309; }
+    .box.fix { background: #f0fdf4; border: 1px solid #bbf7d0; margin-bottom: 0; }
+    .box.fix .box-label { color: #15803d; }
+
+    .shot { margin: 0; }
+    .shot img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      display: block;
+    }
+    .shot figcaption {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 26px;
+      padding: 20px 24px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer strong { color: var(--ink); }
+
+    @media (max-width: 780px) {
+      .finding.has-shot { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .hero, .card { padding: 18px; }
+    }
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; }
+      .wrap { margin: 0; padding: 0; max-width: 100%; }
+      .card, .hero, .footer { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Lična beleška za <strong>Kafa Amigo</strong></div>
+      <button class="print-btn" onclick="window.print()">Sačuvaj kao PDF / Štampaj</button>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Kratak pregled mobilnog iskustva i checkout-a</div>
+      <h1>Kafa Amigo</h1>
+      <p class="hero-sub">
+        Prošao sam kroz vaš sajt sa mobilnog telefona kao običan kupac, od izbora proizvoda do koraka za naručivanje. Ispod su kratke beleške koje mogu odmah da pomognu oko konverzije i isporuke.
+      </p>
+      <div class="meta-row">
+        <span>Sajt: <a href="https://kafaamigo.rs" target="_blank" rel="noopener">https://kafaamigo.rs</a></span>
+        <span>Datum pregleda: <strong>5. децембар 2026.</strong></span>
+        <span>Vreme čitanja: <strong>~1 minut</strong></span>
+      </div>
+    </header>
+
+    
+    <section class="card strengths">
+      <div class="section-kicker">01 · Šta već radite odlično</div>
+      <div class="strength-list">
+        
+          <div class="strength-item">
+            <div class="check">✓</div>
+            <div>
+              <strong>Moderan i brz WooCommerce Block checkout na mobilnom</strong>
+              <p>Polja za unos su čista i pregledna, a opcija &quot;+ Dodaj stan, apartman, lokal itd.&quot; je lepo skrivena dok ne zatreba.</p>
+            </div>
+          </div>
+        
+      </div>
+    </section>
+  
+    
+      <article class="card finding has-shot">
+        <div class="finding-body">
+          <div class="finding-meta">
+            <span class="num">01</span>
+            <span class="pill" style="color:#d97706;background:#fffbeb;border-color:#fde68a">Pouzeće &amp; Dostava</span>
+            <span class="pill high">Prioritet</span>
+          </div>
+          <h2>Polje &quot;Telefon&quot; je OPCIONO na 100% pouzeće prodavnici (i prekriva ga plava cookie ikonica)</h2>
+          <p class="lead">Na mobilnom checkout-u (390px) jedini način plaćanja je &quot;Plaćanje pouzećem&quot;, ali je polje Telefon podešeno kao &quot;Telefon (opciono)&quot; — kupac može da poruči kafu pouzećem bez ikakvog broja telefona! Uz to, plava cookie ikonica u donjem levom uglu stoji direktno preko reči &quot;Tele&quot; pa piše samo &quot;...fon (opciono)&quot;.</p>
+
+          
+            <div class="box evidence">
+              <div class="box-label">Šta je primećeno na sajtu</div>
+              <p>Checkout DOM + mobilni snimak: polje &quot;Telefon (opciono)&quot; nije obavezno; plava ikonica kolačića zaklanja početak polja; COD = jedini metod.</p>
+            </div>
+          
+
+          <div class="two-col">
+            <div class="box impact">
+              <div class="box-label">Uticaj na prodaju / trošak</div>
+              <p>Bez broja telefona AKS kurir ne može da pozove kupca pri dostavi, što direktno dovodi do vraćenih paketa i duple poštarine.</p>
+            </div>
+            <div class="box fix">
+              <div class="box-label">Brzo rešenje</div>
+              <p>U podešavanjima WooCommerce Checkout bloka odmah uključiti &quot;Telefon = Obavezno&quot;, sakriti cookie ikonicu na checkout-u i dodati validaciju formata broja.</p>
+            </div>
+          </div>
+        </div>
+        <div class="finding-shot">
+      <figure class="shot">
+        <img src="./mobile_checkout.png" alt="Snimak sa mobilnog checkout-a (390px)" loading="lazy" />
+        <figcaption>Snimak sa mobilnog checkout-a (390px)</figcaption>
+      </figure>
+    </div>
+      </article>
+    
+      <article class="card finding has-shot">
+        <div class="finding-body">
+          <div class="finding-meta">
+            <span class="num">02</span>
+            <span class="pill" style="color:#7c3aed;background:#f5f3ff;border-color:#ddd6fe">Checkout &amp; Konverzija</span>
+            <span class="pill high">Prioritet</span>
+          </div>
+          <h2>Ne vidi se cena dostave + može se poručiti jedna kesica od 22 RSD + Okrug zakucan na &quot;Vojvodina&quot;</h2>
+          <p class="lead">Testirano sa &quot;Domaća kafa od 9g kesica (22 RSD)&quot;: checkout prolazi bez minimalnog iznosa porudžbine i bez prikazane cene dostave, dok je &quot;Okrug (opciono)&quot; unapred podešen na &quot;Vojvodina&quot; za sve kupce u Srbiji.</p>
+
+          
+            <div class="box evidence">
+              <div class="box-label">Šta je primećeno na sajtu</div>
+              <p>Checkout DOM: proizvod 22 RSD -&gt; shippingMethods = []; Okrug = &quot;Vojvodina&quot;.</p>
+            </div>
+          
+
+          <div class="two-col">
+            <div class="box impact">
+              <div class="box-label">Uticaj na prodaju / trošak</div>
+              <p>Kupci ne znaju koliko košta dostava pre klika na narudžbinu, a neozbiljne ili greškom poslate sitne porudžbine (22 RSD) prave operativni trošak.</p>
+            </div>
+            <div class="box fix">
+              <div class="box-label">Brzo rešenje</div>
+              <p>Prikazati tačnu cenu AKS dostave na checkout-u, postaviti minimalan iznos porudžbine (ako je potrebno) i sakriti polja Okrug i Država/Region.</p>
+            </div>
+          </div>
+        </div>
+        <div class="finding-shot">
+      <figure class="shot">
+        <img src="./mobile_checkout.png" alt="Snimak sa mobilnog checkout-a (390px)" loading="lazy" />
+        <figcaption>Snimak sa mobilnog checkout-a (390px)</figcaption>
+      </figure>
+    </div>
+      </article>
+    
+
+    <footer class="footer">
+      <div>
+        Pripremio <strong>Atil Bilge Orum</strong> · <a href="https://potvrdio.online" target="_blank" rel="noopener" style="color:#0f766e;text-decoration:none;font-weight:600;">potvrdio.online</a> · Novi Sad<br />
+        <span>Potpuno besplatna beleška, bez ikakve obaveze. Ako želite da pojasnim bilo koju tačku, slobodno odgovorite na mejl ili Viber.</span>
+      </div>
+      <div>
+        <strong>+381 61 603 6556</strong>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -54,6 +54,8 @@ const copyPhoneBtn = document.getElementById('copyPhoneBtn');
 const directChatBox = document.getElementById('directChatBox');
 const detailWhatsAppLink = document.getElementById('detailWhatsAppLink');
 const detailViberLink = document.getElementById('detailViberLink');
+const detailChatDraftInput = document.getElementById('detailChatDraftInput');
+const copyChatDraftBtn = document.getElementById('copyChatDraftBtn');
 
 const headerDirectChatGroup = document.getElementById('headerDirectChatGroup');
 const headerWhatsAppBtn = document.getElementById('headerWhatsAppBtn');
@@ -89,6 +91,7 @@ const copySubjectBtn = document.getElementById('copySubjectBtn');
 const copyBodyBtn = document.getElementById('copyBodyBtn');
 const btnOpenMailClient = document.getElementById('btnOpenMailClient');
 const btnOpenWhatsAppTemplate = document.getElementById('btnOpenWhatsAppTemplate');
+const btnOpenViberTemplate = document.getElementById('btnOpenViberTemplate');
 const btnMarkSentAndLog = document.getElementById('btnMarkSentAndLog');
 
 const newStoreModal = document.getElementById('newStoreModal');
@@ -119,21 +122,55 @@ const CHANNEL_CONFIG = {
   in_person: { label: 'Görüşme', icon: 'users', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' }
 };
 
-// Serbian Phone Normalization to E.164 without leading plus for URLs
-function formatSerbianPhoneE164(phone) {
+// Balkan (RS/ME/MK) Phone Normalization to E.164 without leading plus for URLs
+function formatSerbianPhoneE164(phone, website = '') {
   if (!phone) return null;
-  let digits = phone.replace(/[^0-9]/g, '');
+  // If multiple numbers exist (e.g. "+381 11 ... / +381 64 ..."), prefer mobile (6x / 7x) or take first
+  const candidates = phone.split(/[\/,;]+/).map(s => s.trim()).filter(Boolean);
+  const chosen = candidates.find(c => /(\+?38[129]\s*6|\+?389\s*7|06|07)/.test(c)) || candidates[0] || phone;
+  let digits = chosen.replace(/[^0-9]/g, '');
   if (!digits) return null;
-  if (digits.startsWith('381')) {
+  if (digits.startsWith('00')) digits = digits.substring(2);
+  if (digits.startsWith('381') || digits.startsWith('382') || digits.startsWith('389')) {
     return digits;
   }
+  const prefix = website.includes('.mk') ? '389' : (website.includes('.me') ? '382' : '381');
   if (digits.startsWith('0')) {
-    return '381' + digits.substring(1);
+    return prefix + digits.substring(1);
   }
   if (digits.length >= 8 && digits.length <= 9) {
-    return '381' + digits;
+    return prefix + digits;
   }
   return digits;
+}
+
+function getStoreChatDraft(store) {
+  if (!store) return '';
+  const slug = getStoreSlug(store);
+  const chatTpl = allTemplates.find(t => t.slug === 'chat-' + slug);
+  if (chatTpl && chatTpl.body) {
+    return chatTpl.body.replace(/\{\{STORE_NAME\}\}/g, store.name);
+  }
+  const customTpl = allTemplates.find(t => t.slug === 'custom-' + slug);
+  if (customTpl && customTpl.body) {
+    return customTpl.body.replace(/\{\{STORE_NAME\}\}/g, store.name);
+  }
+  return `Zdravo! Poslao sam vam kratak mejl u vezi sa Potvrdio.online dodatkom za WooCommerce (automatska SMS potvrda adrese za porudžbine pouzećem). Mogu li ovde da vam pošaljem primer kako izgleda ekran za ${store.name}? Pozdrav, Atil`;
+}
+
+function syncDirectChatLinks() {
+  if (!currentStore || !currentStore.phone) return;
+  const e164 = formatSerbianPhoneE164(currentStore.phone, currentStore.website || '');
+  if (!e164) return;
+  const chatMsg = (detailChatDraftInput && detailChatDraftInput.value.trim()) || getStoreChatDraft(currentStore);
+  const waUrl = `https://wa.me/${e164}?text=${encodeURIComponent(chatMsg)}`;
+  // Note: Viber Desktop truncates &draft= at exactly 100 characters, so we open clean chat and copy full text to clipboard
+  const viberUrl = `viber://chat?number=%2B${e164}`;
+
+  if (detailWhatsAppLink) detailWhatsAppLink.href = waUrl;
+  if (headerWhatsAppBtn) headerWhatsAppBtn.href = waUrl;
+  if (detailViberLink) detailViberLink.href = viberUrl;
+  if (headerViberBtn) headerViberBtn.href = viberUrl;
 }
 
 // Toast notification
@@ -222,6 +259,8 @@ async function fetchStats() {
     if (statFollowUpDue) statFollowUpDue.textContent = data.followUpTodayAndPrior ?? '-';
     if (badgeFollowUpToday) badgeFollowUpToday.textContent = data.followUpTodayAndPrior ?? '-';
     if (badgeFollowUpTomorrow) badgeFollowUpTomorrow.textContent = data.followUpTomorrowAndPrior ?? '-';
+    const badgeAudited = document.getElementById('badgeAuditedCount');
+    if (badgeAudited) badgeAudited.textContent = data.auditedCount ?? 0;
 
     // Overdue Triage Bar Sync
     const overdueBar = document.getElementById('overdueTriageBar');
@@ -259,17 +298,20 @@ function populateTemplateSelector() {
   if (!allTemplates.length) return;
   const storeSlug = currentStore ? getStoreSlug(currentStore) : '';
   const customSlug = 'custom-' + storeSlug;
+  const chatSlug = 'chat-' + storeSlug;
 
   const customTemplate = allTemplates.find(t => t.slug === customSlug);
-  const otherCustoms = allTemplates.filter(t => t.category === 'custom_tailored' && t.slug !== customSlug);
-  const generalTemplates = allTemplates.filter(t => t.category !== 'custom_tailored');
+  const chatTemplate = allTemplates.find(t => t.slug === chatSlug);
+  const otherCustoms = allTemplates.filter(t => (t.category === 'custom_tailored' || t.category === 'chat_tailored') && t.slug !== customSlug && t.slug !== chatSlug);
+  const generalTemplates = allTemplates.filter(t => t.category !== 'custom_tailored' && t.category !== 'chat_tailored');
 
   let html = '';
 
-  if (customTemplate) {
+  if (customTemplate || chatTemplate) {
     html += `
-      <optgroup label="🌟 Bu Mağazaya Özel Kişiselleştirilmiş E-posta (Önerilen)">
-        <option value="${customTemplate.slug}" selected>🎯 ${customTemplate.title}</option>
+      <optgroup label="🌟 Bu Mağazaya Özel Şablonlar (E-posta & Viber/WhatsApp)">
+        ${customTemplate ? `<option value="${customTemplate.slug}" selected>🎯 ${customTemplate.title}</option>` : ''}
+        ${chatTemplate ? `<option value="${chatTemplate.slug}" ${!customTemplate ? 'selected' : ''}>${chatTemplate.title}</option>` : ''}
       </optgroup>
     `;
   }
@@ -334,7 +376,10 @@ function renderStoreList() {
 
   if (activeFilterBadge) {
     let badgeText = 'Tümü';
-    if (activeFollowUpFilter === 'today_and_prior') badgeText = '🚨 Bugün & Öncesi';
+    if (activeFollowUpFilter === 'audited') badgeText = '🔍 İncelendi';
+    else if (activeFollowUpFilter === 'not_audited') badgeText = 'İncelenmedi';
+    else if (activeFollowUpFilter === 'batch4') badgeText = '🆕 Son 28 (#54-#81)';
+    else if (activeFollowUpFilter === 'today_and_prior') badgeText = '🚨 Bugün & Öncesi';
     else if (activeFollowUpFilter === 'tomorrow_and_prior') badgeText = '⏳ Yarın & Öncesi';
     else if (activeFollowUpFilter === 'this_week') badgeText = '📅 Bu Hafta';
     else if (activeFollowUpFilter === 'has_follow_up') badgeText = '📌 Takipli';
@@ -378,6 +423,10 @@ function renderStoreList() {
               ${store.priority === 'p1_verified' 
                 ? '<span class="text-[9px] px-1 py-0.2 rounded bg-indigo-500/20 text-indigo-300 font-mono">P1</span>' 
                 : '<span class="text-[9px] px-1 py-0.2 rounded bg-slate-700/50 text-slate-400 font-mono">P2</span>'
+              }
+              ${store.audit_count > 0
+                ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold" title="Uzman incelemesi tamamlandı">🔍 İncelendi</span>'
+                : ''
               }
             </h4>
             <span class="text-[11px] text-slate-400 font-mono truncate block mt-0.5">${cleanDomain}</span>
@@ -508,19 +557,15 @@ async function selectStore(id, fetchComms = true) {
     detailPhone.textContent = currentStore.phone || '(Telefon Belirtilmemiş)';
     detailPhoneLink.href = currentStore.phone ? `tel:${currentStore.phone}` : '#';
 
-    // Direct WhatsApp & Viber Actions
+    // Direct WhatsApp & Viber Actions (Pre-filled with Store's Tailored Chat Draft)
+    if (detailChatDraftInput) {
+      detailChatDraftInput.value = getStoreChatDraft(currentStore);
+    }
     if (currentStore.phone) {
-      const e164 = formatSerbianPhoneE164(currentStore.phone);
+      const e164 = formatSerbianPhoneE164(currentStore.phone, currentStore.website || '');
       if (e164) {
-        const waUrl = `https://wa.me/${e164}`;
-        const viberUrl = `viber://chat?number=%2B${e164}`;
-
-        detailWhatsAppLink.href = waUrl;
-        detailViberLink.href = viberUrl;
+        syncDirectChatLinks();
         directChatBox.classList.remove('hidden');
-
-        headerWhatsAppBtn.href = waUrl;
-        headerViberBtn.href = viberUrl;
         headerDirectChatGroup.classList.remove('hidden');
         headerDirectChatGroup.classList.add('flex');
       } else {
@@ -1282,23 +1327,79 @@ function renderTemplatePreview() {
     btnOpenMailClient.classList.add('opacity-50', 'pointer-events-none');
   }
 
-  // Setup WhatsApp button in template preview
+  // Setup WhatsApp & Viber buttons in template preview
   if (currentStore.phone) {
-    const e164 = formatSerbianPhoneE164(currentStore.phone);
+    const e164 = formatSerbianPhoneE164(currentStore.phone, currentStore.website || '');
     if (e164) {
-      const waText = `${subject}\n\n${body}`;
-      btnOpenWhatsAppTemplate.href = `https://wa.me/${e164}?text=${encodeURIComponent(waText)}`;
+      const chatText = template.category === 'chat_tailored' ? body : getStoreChatDraft(currentStore);
+      btnOpenWhatsAppTemplate.href = `https://wa.me/${e164}?text=${encodeURIComponent(chatText)}`;
       btnOpenWhatsAppTemplate.classList.remove('hidden');
       btnOpenWhatsAppTemplate.classList.add('inline-flex');
+      if (btnOpenViberTemplate) {
+        btnOpenViberTemplate.href = `viber://chat?number=%2B${e164}`;
+        btnOpenViberTemplate.classList.remove('hidden');
+        btnOpenViberTemplate.classList.add('inline-flex');
+      }
     } else {
       btnOpenWhatsAppTemplate.classList.add('hidden');
       btnOpenWhatsAppTemplate.classList.remove('inline-flex');
+      if (btnOpenViberTemplate) {
+        btnOpenViberTemplate.classList.add('hidden');
+        btnOpenViberTemplate.classList.remove('inline-flex');
+      }
     }
   } else {
     btnOpenWhatsAppTemplate.classList.add('hidden');
     btnOpenWhatsAppTemplate.classList.remove('inline-flex');
+    if (btnOpenViberTemplate) {
+      btnOpenViberTemplate.classList.add('hidden');
+      btnOpenViberTemplate.classList.remove('inline-flex');
+    }
   }
 }
+
+if (detailChatDraftInput) {
+  detailChatDraftInput.addEventListener('input', syncDirectChatLinks);
+}
+
+if (copyChatDraftBtn) {
+  copyChatDraftBtn.addEventListener('click', () => {
+    const txt = (detailChatDraftInput && detailChatDraftInput.value.trim()) || getStoreChatDraft(currentStore);
+    if (!txt) return;
+    navigator.clipboard.writeText(txt);
+    showToast('💬 Viber / WhatsApp mesaj taslağı panoya kopyalandı!');
+  });
+}
+
+function copyFullTextToSystemClipboard(txt) {
+  if (!txt) return;
+  try { navigator.clipboard.writeText(txt); } catch (_) {}
+  fetch('/api/clipboard', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: txt })
+  }).catch(() => {});
+}
+
+[detailWhatsAppLink, headerWhatsAppBtn, btnOpenWhatsAppTemplate].forEach(btn => {
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    syncDirectChatLinks();
+    const txt = (detailChatDraftInput && detailChatDraftInput.value.trim()) || getStoreChatDraft(currentStore);
+    copyFullTextToSystemClipboard(txt);
+    showToast('🟢 WhatsApp tam mesajla açılıyor (Panoya da kopyalandı)!');
+  });
+});
+
+[detailViberLink, headerViberBtn, btnOpenViberTemplate].forEach(btn => {
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    syncDirectChatLinks();
+    const txt = (detailChatDraftInput && detailChatDraftInput.value.trim()) || getStoreChatDraft(currentStore);
+    copyFullTextToSystemClipboard(txt);
+    showToast('🟣 Tam mesaj kopyalandı! Viber açılınca Cmd+V ile yapıştırın.');
+  });
+});
 
 function copyStoreEmail() {
   if (!templateEmailOutput || !templateEmailOutput.value) {

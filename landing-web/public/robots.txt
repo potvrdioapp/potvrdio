@@ -3,6 +3,7 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /edit-address
+Disallow: /r/
 
 # Explicitly allow AI Search Engines & LLM Crawlers (GEO / Generative Engine Optimization)
 User-agent: GPTBot

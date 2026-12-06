@@ -69,6 +69,37 @@ function appendToImapSent({ host, user, pass, rawMime }) {
   });
 }
 
+function encodeQuotedPrintable(str) {
+  const normalized = String(str || '').replace(/\r?\n/g, '\r\n');
+  const lines = normalized.split('\r\n');
+  return lines.map(line => {
+    const buf = Buffer.from(line, 'utf8');
+    let out = '';
+    let lineLen = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const b = buf[i];
+      const isLast = i === buf.length - 1;
+      let needsEncode =
+        b < 32 ||
+        b > 126 ||
+        b === 61 || // '='
+        (b === 46 && (i === 0 || lineLen === 0)) || // leading '.' for SMTP transparency
+        ((b === 32 || b === 9) && isLast);
+      let token = needsEncode
+        ? '=' + b.toString(16).toUpperCase().padStart(2, '0')
+        : String.fromCharCode(b);
+      if (lineLen + token.length > 75) {
+        out += '=\r\n';
+        lineLen = 0;
+        if (b === 46) token = '=2E';
+      }
+      out += token;
+      lineLen += token.length;
+    }
+    return out;
+  }).join('\r\n');
+}
+
 function sendSmtp({ to, subject, body }) {
   subject = String(subject || '').replace(/\s*[—–]\s*/g, ', ');
   body = String(body || '').replace(/\s*[—–]\s*/g, ', ');
@@ -83,6 +114,7 @@ function sendSmtp({ to, subject, body }) {
   const htmlBody = formatHtmlBody(body);
   const rawMime = [
     `From: "${fromName}" <${user}>`,
+    `Reply-To: "${fromName}" <${user}>`,
     `To: <${to}>`,
     `Subject: =?UTF-8?B?${Buffer.from(subject).toString('base64')}?=`,
     `Date: ${new Date().toUTCString()}`,
@@ -92,14 +124,14 @@ function sendSmtp({ to, subject, body }) {
     '',
     `--${boundary}`,
     'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
+    'Content-Transfer-Encoding: quoted-printable',
     '',
-    Buffer.from(body).toString('base64').match(/.{1,76}/g).join('\r\n'),
+    encodeQuotedPrintable(body),
     `--${boundary}`,
     'Content-Type: text/html; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
+    'Content-Transfer-Encoding: quoted-printable',
     '',
-    Buffer.from(htmlBody).toString('base64').match(/.{1,76}/g).join('\r\n'),
+    encodeQuotedPrintable(htmlBody),
     `--${boundary}--`
   ].join('\r\n');
 
@@ -154,6 +186,12 @@ if (!fs.existsSync(DB_PATH)) {
 }
 
 const db = new DatabaseSync(DB_PATH);
+const { AUDITS_DIR, ensureAuditSchema, hydrateAudit } = require('./audit/db');
+const { DEFAULT_MODEL, getGeminiApiKey } = require('./audit/analyzer');
+const { startStoreAudit, applyAuditToStore } = require('./audit/runner');
+const { renderShareableReportHtml } = require('./audit/reportTemplate');
+
+ensureAuditSchema(db);
 
 // ---------------- DRIP QUEUE STATE ----------------
 const dripState = {
@@ -165,7 +203,8 @@ const dripState = {
   nextStore: null,
   nextSendAt: null,
   lastError: null,
-  timer: null
+  timer: null,
+  queue: null
 };
 
 function getStoreSlugServer(store) {
@@ -173,26 +212,59 @@ function getStoreSlugServer(store) {
   return store.website.replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/www\./, '').split('.')[0].toLowerCase();
 }
 
+// Optional explicit queue: [{ id, template }]. When set, drip sends ONLY to these stores
+// with the given template slug, ignoring follow_up_due (prevents accidental mass resends).
+function getQueuedStore() {
+  while (dripState.queue && dripState.queue.length) {
+    const item = dripState.queue[0];
+    const store = db.prepare(`SELECT * FROM stores WHERE id = ? AND status NOT IN ('rejected','on_hold','disqualified')
+      AND email IS NOT NULL AND trim(email) != ''`).get(item.id);
+    if (store) return { store, template: item.template };
+    dripState.queue.shift();
+  }
+  return null;
+}
+
+function getDripCandidatesCount() {
+  if (dripState.queue) return dripState.queue.length;
+  return db.prepare(`
+    SELECT count(*) as c FROM stores
+    WHERE status = 'not_contacted'
+    AND priority != 'disqualified'
+    AND email IS NOT NULL AND trim(email) != ''
+  `).get().c;
+}
+
 function getNextUncontactedStore() {
+  if (dripState.queue) {
+    const q = getQueuedStore();
+    return q ? q.store : null;
+  }
   return db.prepare(`
     SELECT * FROM stores
-    WHERE status = 'not_contacted' AND email IS NOT NULL AND trim(email) != ''
+    WHERE status = 'not_contacted'
+    AND priority != 'disqualified'
+    AND email IS NOT NULL AND trim(email) != ''
     ORDER BY id ASC LIMIT 1
   `).get() || null;
 }
 
 async function runDripStep() {
   if (!dripState.running) return;
-  const store = getNextUncontactedStore();
+  const queued = dripState.queue ? getQueuedStore() : null;
+  const store = queued ? queued.store : getNextUncontactedStore();
   if (!store) {
     dripState.running = false;
+    dripState.queue = null;
     dripState.nextStore = null;
     dripState.nextSendAt = null;
     return;
   }
+  if (queued) dripState.queue.shift();
 
-  const slug = 'custom-' + getStoreSlugServer(store);
+  const slug = queued ? queued.template : 'custom-' + getStoreSlugServer(store);
   const tpl = db.prepare('SELECT * FROM templates WHERE slug = ?').get(slug)
+    || db.prepare('SELECT * FROM templates WHERE slug = ?').get('custom-' + getStoreSlugServer(store))
     || db.prepare("SELECT * FROM templates WHERE slug = 'sablon-general-custom'").get();
 
   const subject = tpl.subject.replace(/\{\{STORE_NAME\}\}/g, store.name);
@@ -201,36 +273,40 @@ async function runDripStep() {
   try {
     await sendSmtp({ to: store.email.trim(), subject, body: content });
     const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
-    const followUpDue = db.prepare("SELECT DATE('now', '+2 days', 'localtime') as d").get().d;
+    const followUpDue = db.prepare("SELECT DATE('now', '+5 days', 'localtime') as d").get().d;
+    const nextStatus = store.status === 'not_contacted' ? 'email_sent' : store.status;
 
     db.prepare(`
       INSERT INTO communications (store_id, channel, direction, subject, content, timestamp, follow_up_due)
       VALUES (?, 'email', 'outbound', ?, ?, ?, ?)
     `).run(store.id, subject, content, timestamp, followUpDue);
 
-    db.prepare("UPDATE stores SET status = 'email_sent', follow_up_due = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-      .run(followUpDue, store.id);
+    db.prepare("UPDATE stores SET status = ?, follow_up_due = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+      .run(nextStatus, followUpDue, store.id);
 
     dripState.sent++;
     dripState.lastSentStore = `#${store.id} ${store.name} (${store.email})`;
     dripState.lastSentAt = timestamp;
     dripState.lastError = null;
+    console.log(`✅ [DRIP ${dripState.sent}/${dripState.total}] Sent to #${store.id} ${store.name} <${store.email}>`);
   } catch (err) {
     dripState.lastError = `#${store.id} ${store.name}: ${err.message}`;
-    dripState.running = false;
-    return;
+    console.error(`❌ [DRIP ERROR] #${store.id} ${store.name}: ${err.message}`);
+    const tomorrow = db.prepare("SELECT DATE('now', '+1 day', 'localtime') as d").get().d;
+    db.prepare("UPDATE stores SET follow_up_due = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(tomorrow, store.id);
   }
 
   const next = getNextUncontactedStore();
   if (!next || !dripState.running) {
     dripState.running = false;
+    dripState.queue = null;
     dripState.nextStore = null;
     dripState.nextSendAt = null;
     return;
   }
 
-  // Random delay between 120s and 180s (2-3 minutes)
-  const delayMs = (120 + Math.floor(Math.random() * 61)) * 1000;
+  // Random delay between 150s and 210s (2.5-3.5 minutes)
+  const delayMs = (150 + Math.floor(Math.random() * 61)) * 1000;
   dripState.nextStore = `#${next.id} ${next.name} (${next.email})`;
   dripState.nextSendAt = Date.now() + delayMs;
   dripState.timer = setTimeout(runDripStep, delayMs);
@@ -333,6 +409,7 @@ const server = http.createServer(async (req, res) => {
       const followUpTodayAndPrior = db.prepare("SELECT count(*) as count FROM stores WHERE follow_up_due IS NOT NULL AND follow_up_due <= DATE('now', 'localtime')").get().count;
       const followUpTomorrowAndPrior = db.prepare("SELECT count(*) as count FROM stores WHERE follow_up_due IS NOT NULL AND follow_up_due <= DATE('now', '+1 day', 'localtime')").get().count;
       const followUpTotal = db.prepare("SELECT count(*) as count FROM stores WHERE follow_up_due IS NOT NULL").get().count;
+      const auditedCount = db.prepare("SELECT count(DISTINCT store_id) as count FROM store_audits WHERE status = 'completed'").get().count;
 
       // Status breakdown
       const statuses = ['not_contacted', 'email_sent', 'waiting_reply', 'replied', 'call_scheduled', 'closed_beta', 'on_hold', 'rejected'];
@@ -352,6 +429,7 @@ const server = http.createServer(async (req, res) => {
         followUpTodayAndPrior,
         followUpTomorrowAndPrior,
         followUpTotal,
+        auditedCount,
         statusCounts
       });
     }
@@ -367,7 +445,9 @@ const server = http.createServer(async (req, res) => {
         SELECT 
           s.*,
           (SELECT count(*) FROM communications c WHERE c.store_id = s.id) AS comm_count,
-          (SELECT max(timestamp) FROM communications c WHERE c.store_id = s.id) AS last_contact_at
+          (SELECT max(timestamp) FROM communications c WHERE c.store_id = s.id) AS last_contact_at,
+          (SELECT count(*) FROM store_audits a WHERE a.store_id = s.id AND a.status = 'completed') AS audit_count,
+          (SELECT slug FROM store_audits a WHERE a.store_id = s.id AND a.status = 'completed' ORDER BY a.id DESC LIMIT 1) AS latest_audit_slug
         FROM stores s
         WHERE 1=1
       `;
@@ -387,7 +467,13 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
-      if (followUp === 'today_and_prior') {
+      if (followUp === 'audited') {
+        sql += " AND EXISTS (SELECT 1 FROM store_audits a WHERE a.store_id = s.id AND a.status = 'completed')";
+      } else if (followUp === 'not_audited') {
+        sql += " AND NOT EXISTS (SELECT 1 FROM store_audits a WHERE a.store_id = s.id AND a.status = 'completed')";
+      } else if (followUp === 'batch4') {
+        sql += ' AND s.id >= 54';
+      } else if (followUp === 'today_and_prior') {
         sql += " AND s.follow_up_due IS NOT NULL AND s.follow_up_due <= DATE('now', 'localtime')";
       } else if (followUp === 'tomorrow_and_prior') {
         sql += " AND s.follow_up_due IS NOT NULL AND s.follow_up_due <= DATE('now', '+1 day', 'localtime')";
@@ -668,7 +754,7 @@ const server = http.createServer(async (req, res) => {
 
     // 9. DRIP QUEUE ENDPOINTS
     if (req.method === 'GET' && pathname === '/api/drip/status') {
-      const remaining = db.prepare("SELECT count(*) as c FROM stores WHERE status = 'not_contacted' AND email IS NOT NULL AND trim(email) != ''").get().c;
+      const remaining = getDripCandidatesCount();
       const next = getNextUncontactedStore();
       return sendJson(res, 200, {
         running: dripState.running,
@@ -685,10 +771,19 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathname === '/api/drip/start') {
       if (!dripState.running) {
-        const remaining = db.prepare("SELECT count(*) as c FROM stores WHERE status = 'not_contacted' AND email IS NOT NULL AND trim(email) != ''").get().c;
+        const body = await parseBody(req).catch(() => ({}));
+        if (Array.isArray(body.queue) && body.queue.length) {
+          dripState.queue = body.queue
+            .filter(q => q && Number.isInteger(q.id))
+            .map(q => ({ id: q.id, template: String(q.template || '') }));
+        } else {
+          dripState.queue = null;
+        }
+        const remaining = getDripCandidatesCount();
         if (remaining === 0) return sendJson(res, 400, { error: 'Gönderilecek bekleyen mağaza kalmadı.' });
         dripState.running = true;
-        dripState.total = dripState.sent + remaining;
+        dripState.sent = 0;
+        dripState.total = remaining;
         dripState.lastError = null;
         runDripStep();
       }
@@ -701,6 +796,83 @@ const server = http.createServer(async (req, res) => {
       dripState.timer = null;
       dripState.nextSendAt = null;
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/clipboard') {
+      const body = await parseBody(req);
+      const text = String(body.text || '');
+      if (text) {
+        const { spawn } = require('node:child_process');
+        const proc = spawn('pbcopy');
+        proc.stdin.write(text, 'utf8');
+        proc.stdin.end();
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // ---------------- EXPERT AUDIT & MINI-REPORT ROUTES ----------------
+    if (req.method === 'GET' && pathname === '/api/audit/config') {
+      return sendJson(res, 200, {
+        hasGeminiKey: !!getGeminiApiKey(),
+        model: DEFAULT_MODEL
+      });
+    }
+
+    const storeAuditsMatch = pathname.match(/^\/api\/stores\/(\d+)\/audits$/);
+    if (req.method === 'GET' && storeAuditsMatch) {
+      const storeId = parseInt(storeAuditsMatch[1], 10);
+      const rows = db.prepare('SELECT * FROM store_audits WHERE store_id = ? ORDER BY id DESC LIMIT 10').all(storeId);
+      return sendJson(res, 200, rows.map(hydrateAudit));
+    }
+
+    const runStoreAuditMatch = pathname.match(/^\/api\/stores\/(\d+)\/audit$/);
+    if (req.method === 'POST' && runStoreAuditMatch) {
+      const storeId = parseInt(runStoreAuditMatch[1], 10);
+      const store = db.prepare('SELECT * FROM stores WHERE id = ?').get(storeId);
+      if (!store) return sendJson(res, 404, { error: 'Mağaza bulunamadı.' });
+      const body = await parseBody(req).catch(() => ({}));
+      const audit = startStoreAudit(db, store, { port: PORT, model: body.model || DEFAULT_MODEL });
+      return sendJson(res, 202, audit);
+    }
+
+    const getAuditMatch = pathname.match(/^\/api\/audits\/(\d+)$/);
+    if (req.method === 'GET' && getAuditMatch) {
+      const auditId = parseInt(getAuditMatch[1], 10);
+      const row = db.prepare('SELECT * FROM store_audits WHERE id = ?').get(auditId);
+      if (!row) return sendJson(res, 404, { error: 'Audit bulunamadı.' });
+      return sendJson(res, 200, hydrateAudit(row));
+    }
+
+    const applyAuditMatch = pathname.match(/^\/api\/audits\/(\d+)\/apply$/);
+    if (req.method === 'POST' && applyAuditMatch) {
+      const auditId = parseInt(applyAuditMatch[1], 10);
+      const updatedStore = applyAuditToStore(db, auditId);
+      return sendJson(res, 200, { success: true, store: updatedStore });
+    }
+
+    const auditAssetMatch = pathname.match(/^\/audit-assets\/([a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+\.png)$/);
+    if (req.method === 'GET' && auditAssetMatch) {
+      const assetPath = path.join(AUDITS_DIR, auditAssetMatch[1]);
+      if (assetPath.startsWith(AUDITS_DIR) && fs.existsSync(assetPath)) {
+        return serveStatic(req, res, assetPath);
+      }
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      return res.end('Not Found');
+    }
+
+    const reportMatch = pathname.match(/^\/report\/([a-zA-Z0-9_-]+)$/);
+    if (req.method === 'GET' && reportMatch) {
+      const slug = reportMatch[1];
+      const row = db.prepare('SELECT * FROM store_audits WHERE slug = ?').get(slug);
+      if (!row) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('Rapor bulunamadı.');
+      }
+      const audit = hydrateAudit(row);
+      const store = db.prepare('SELECT * FROM stores WHERE id = ?').get(audit.store_id) || { name: 'Store', website: '' };
+      const html = renderShareableReportHtml({ store, audit });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(html);
     }
 
     // ---------------- STATIC WEB ASSETS ----------------
@@ -739,4 +911,14 @@ server.listen(PORT, () => {
    📦 Bundle:   Isolated in /outreach-crm (0 impact on app)
 ========================================================
 `);
+  if (process.env.AUTO_START_DRIP === '1') {
+    const remaining = getDripCandidatesCount();
+    if (remaining > 0) {
+      dripState.running = true;
+      dripState.total = remaining;
+      dripState.lastError = null;
+      console.log(`📨 Auto-starting Drip Queue for ${remaining} due stores...`);
+      runDripStep();
+    }
+  }
 });

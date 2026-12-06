@@ -7,9 +7,18 @@
   "scripts": {
     "start": "node server.js",
     "seed": "node seed.js",
+    "export-reports": "node audit/export_reports_to_landing.js",
     "db": "sqlite3 data/potvrdio_outreach.db"
   },
-  "keywords": ["potvrdio", "outreach", "crm", "sqlite"],
+  "keywords": [
+    "potvrdio",
+    "outreach",
+    "crm",
+    "sqlite"
+  ],
   "author": "Potvrdio",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
 }

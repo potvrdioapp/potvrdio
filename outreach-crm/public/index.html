@@ -138,6 +138,16 @@
           </div>
           <div class="flex items-center gap-1 bg-darkBg p-1 rounded-xl border border-darkBorder text-[11px] font-medium overflow-x-auto">
             <button data-followup="all" class="followup-tab-btn active px-2.5 py-1.5 rounded-lg transition-all text-slate-300 whitespace-nowrap">Tümü</button>
+            <button data-followup="audited" class="followup-tab-btn px-2.5 py-1.5 rounded-lg transition-all text-amber-300 hover:text-amber-200 whitespace-nowrap flex items-center gap-1" title="Uzman incelemesi tamamlanan mağazaları filtrele">
+              <span>🔍 İncelendi</span>
+              <span id="badgeAuditedCount" class="text-[9px] px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 font-bold ml-0.5">0</span>
+            </button>
+            <button data-followup="not_audited" class="followup-tab-btn px-2.5 py-1.5 rounded-lg transition-all text-slate-400 hover:text-slate-200 whitespace-nowrap" title="Henüz uzman incelemesi yapılmayan mağazalar">
+              <span>İncelenmedi</span>
+            </button>
+            <button data-followup="batch4" class="followup-tab-btn px-2.5 py-1.5 rounded-lg transition-all text-emerald-400 hover:text-emerald-300 whitespace-nowrap flex items-center gap-1" title="Son eklenen 28 mağazayı (#54-#81) filtrele">
+              <span>🆕 Son 28</span>
+            </button>
             <button data-followup="today_and_prior" class="followup-tab-btn px-2.5 py-1.5 rounded-lg transition-all text-rose-400 hover:text-rose-300 whitespace-nowrap flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
               <span>Bugün & Öncesi</span>
@@ -285,6 +295,11 @@
               </a>
             </div>
 
+            <button id="btnOpenExpertAudit" class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+              <i data-lucide="scan-search" class="w-3.5 h-3.5"></i>
+              <span>Uzman İncelemesi</span>
+            </button>
+
             <button id="btnOpenTemplates" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-medium flex items-center gap-1.5 transition-all">
               <i data-lucide="mail" class="w-3.5 h-3.5"></i>
               <span>Outreach Şablonu</span>
@@ -426,8 +441,14 @@
                 </div>
 
                 <!-- Direct WhatsApp & Viber Actions -->
-                <div id="directChatBox" class="pt-2 border-t border-darkBorder/60 space-y-1.5 hidden">
-                  <span class="text-[10px] text-slate-500 block uppercase font-semibold">Doğrudan Mesaj (Chat)</span>
+                <div id="directChatBox" class="pt-2 border-t border-darkBorder/60 space-y-2 hidden">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] text-slate-400 block uppercase font-semibold">Doğrudan Mesaj (Dolu Taslakla Açılır)</span>
+                    <button id="copyChatDraftBtn" type="button" class="text-[10px] text-brand-400 hover:text-brand-300 flex items-center gap-1 font-medium" title="Mesaj taslağını panoya kopyala">
+                      <i data-lucide="copy" class="w-3 h-3"></i>
+                      <span>Taslağı Kopyala</span>
+                    </button>
+                  </div>
                   <div class="grid grid-cols-2 gap-2">
                     <a 
                       id="detailWhatsAppLink" 
@@ -435,7 +456,7 @@
                       target="_blank" 
                       rel="noopener noreferrer"
                       class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 text-xs font-semibold transition-all group"
-                      title="WhatsApp'ta Sohbet Başlat"
+                      title="WhatsApp'ta Hazır Mesajla Sohbet Başlat"
                     >
                       <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.13.56 4.129 1.535 5.864l-1.635 5.969 6.136-1.61c1.7.94 3.655 1.477 5.738 1.477 6.627 0 12-5.373 12-12s-5.373-12-12-12z"/></svg>
                       <span>WhatsApp</span>
@@ -445,12 +466,13 @@
                       id="detailViberLink" 
                       href="#" 
                       class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/25 text-xs font-semibold transition-all group"
-                      title="Viber'da Mesaj Gönder"
+                      title="Viber'da Hazır Mesajla Gönder (Otomatik Kopyalanır)"
                     >
                       <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.01 2c-5.52 0-9.99 4.47-9.99 9.99 0 2.12.67 4.09 1.8 5.72l-1.8 4.79 5-1.5c1.48.81 3.19 1.27 4.99 1.27 5.52 0 10-4.48 10-10s-4.48-10.27-10-10.27zm4.78 13.9c-.27.4-.87.72-1.37.74-.47.02-.95-.12-1.42-.31-1.99-.81-3.5-2.22-4.52-4.04-.42-.76-.73-1.58-.69-2.45.02-.45.23-.87.58-1.16.27-.23.6-.33.95-.27.24.04.44.2.53.42.34.82.72 1.62 1.14 2.41.13.24.09.52-.09.72l-.47.53c-.11.13-.13.31-.05.46.54 1.04 1.34 1.89 2.34 2.51.17.1.37.08.51-.05l.6-.57c.22-.21.54-.25.8-.1.74.43 1.5 1.06 2.05 1.7.19.22.18.55-.02.77-.18.19-.38.35-.58.46z"/></svg>
                       <span>Viber</span>
                     </a>
                   </div>
+                  <textarea id="detailChatDraftInput" rows="4" class="w-full bg-darkBg/90 border border-darkBorder rounded-lg p-2 text-[11px] text-slate-200 font-mono leading-relaxed focus:outline-none focus:border-brand-500" placeholder="Bu mağazaya özel Viber / WhatsApp mesaj taslağı..."></textarea>
                 </div>
 
                 <div>
@@ -697,9 +719,13 @@
             <p class="text-[11px] text-brand-400/80">Mail uygulamasında aç veya doğrudan gönderildi olarak geçmişe kaydet.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <a id="btnOpenWhatsAppTemplate" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold items-center gap-1.5 transition-colors" title="WhatsApp ile İletişim Kur">
+            <a id="btnOpenWhatsAppTemplate" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold items-center gap-1.5 transition-colors" title="WhatsApp ile Hazır Mesaj Gönder">
               <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.13.56 4.129 1.535 5.864l-1.635 5.969 6.136-1.61c1.7.94 3.655 1.477 5.738 1.477 6.627 0 12-5.373 12-12s-5.373-12-12-12z"/></svg>
               <span>WhatsApp</span>
+            </a>
+            <a id="btnOpenViberTemplate" href="#" class="hidden px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold items-center gap-1.5 transition-colors" title="Viber ile Hazır Mesaj Gönder">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.01 2c-5.52 0-9.99 4.47-9.99 9.99 0 2.12.67 4.09 1.8 5.72l-1.8 4.79 5-1.5c1.48.81 3.19 1.27 4.99 1.27 5.52 0 10-4.48 10-10s-4.48-10.27-10-10.27zm4.78 13.9c-.27.4-.87.72-1.37.74-.47.02-.95-.12-1.42-.31-1.99-.81-3.5-2.22-4.52-4.04-.42-.76-.73-1.58-.69-2.45.02-.45.23-.87.58-1.16.27-.23.6-.33.95-.27.24.04.44.2.53.42.34.82.72 1.62 1.14 2.41.13.24.09.52-.09.72l-.47.53c-.11.13-.13.31-.05.46.54 1.04 1.34 1.89 2.34 2.51.17.1.37.08.51-.05l.6-.57c.22-.21.54-.25.8-.1.74.43 1.5 1.06 2.05 1.7.19.22.18.55-.02.77-.18.19-.38.35-.58.46z"/></svg>
+              <span>Viber</span>
             </a>
             <a id="btnOpenMailClient" href="#" class="px-3 py-1.5 rounded-lg bg-darkCard hover:bg-darkBorder border border-darkBorder text-slate-300 text-xs font-medium flex items-center gap-1.5 transition-colors">
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -858,6 +884,136 @@
     </div>
   </div>
 
+  <!-- EXPERT AUDIT & NO-PITCH HOOK MODAL -->
+  <div id="expertAuditModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-darkCard border border-darkBorder rounded-2xl shadow-2xl w-full max-w-[1260px] max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-darkBorder flex flex-wrap items-center justify-between gap-3 bg-darkBg/60">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300">
+            <i data-lucide="scan-search" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>Uzman Site İncelemesi & Sıfır-Satış Kanca</span>
+              <span id="auditModalStoreName" class="text-amber-300 font-semibold"></span>
+            </h3>
+            <p class="text-[11px] text-slate-400">Playwright mobil checkout gezintisi + Gemini görsel/metin uzman analizi + Anti-AI Sırpça kanca</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnRunNewAudit" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-all">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Yeni İnceleme Başlat</span>
+          </button>
+          <a id="btnOpenShareableReport" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold items-center gap-1.5 transition-all">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Mini Raporu Aç / PDF</span>
+          </a>
+          <button id="btnApplyAuditToStore" class="hidden px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-semibold items-center gap-1.5 transition-all">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>CRM'e İşle</span>
+          </button>
+          <button id="closeExpertAuditModal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-darkHover">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status / Progress Banner -->
+      <div id="auditStatusBanner" class="hidden px-5 py-2.5 border-b border-darkBorder bg-darkBg/90 text-xs flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="auditStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="auditStatusText" class="text-slate-200 font-medium">İnceleme başlatılıyor...</span>
+        </div>
+        <span id="auditModelBadge" class="text-[10px] font-mono text-slate-400"></span>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="auditModalBody" class="flex-1 overflow-y-auto p-5">
+        <div id="auditEmptyState" class="py-16 text-center space-y-3 text-slate-400">
+          <div class="w-14 h-14 rounded-2xl bg-darkBg border border-darkBorder mx-auto flex items-center justify-center text-amber-400">
+            <i data-lucide="smartphone" class="w-7 h-7"></i>
+          </div>
+          <h4 class="text-sm font-semibold text-white">Bu mağaza için henüz uzman incelemesi yapılmadı</h4>
+          <p class="text-xs max-w-md mx-auto text-slate-400 leading-relaxed">
+            "Yeni İnceleme Başlat" dediğinizde tarayıcı gerçek bir mobil müşteri gibi siteye girer, ürün seçip checkout'a kadar gider, ekran görüntülerini alır ve Gemini ile uzman notu + sıfır-satış ilk temas mesajı hazırlar.
+          </p>
+        </div>
+
+        <div id="auditResultsGrid" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- LEFT: SCREENSHOTS + EXPERT FINDINGS -->
+          <div class="lg:col-span-7 space-y-4">
+            <div id="auditSummaryCard" class="p-4 rounded-xl bg-darkBg/80 border border-darkBorder space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Uzman Özeti (Türkçe)</div>
+              <p id="auditSummaryText" class="text-xs text-slate-200 leading-relaxed"></p>
+            </div>
+
+            <!-- Screenshots Strip -->
+            <div class="space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Canlı Mobil & Masaüstü Ekran Görüntüleri</div>
+              <div id="auditScreenshotsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Strengths + Findings -->
+            <div id="auditFindingsContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- RIGHT: 3-STEP ZERO-PITCH OUTREACH STUDIO -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-xl bg-darkBg/90 border border-darkBorder space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">3 Aşamalı Temas Akışı</span>
+                <div class="flex items-center gap-1 bg-darkCard p-1 rounded-lg border border-darkBorder text-[11px]">
+                  <button type="button" data-audit-tab="step1_email" class="audit-tab-btn px-2 py-1 rounded bg-brand-600 text-white font-semibold">1. Email</button>
+                  <button type="button" data-audit-tab="step1_viber" class="audit-tab-btn px-2 py-1 rounded text-slate-400 hover:text-white">1. Viber</button>
+                  <button type="button" data-audit-tab="step2_report" class="audit-tab-btn px-2 py-1 rounded text-slate-400 hover:text-white">2. Rapor</button>
+                  <button type="button" data-audit-tab="step3_bridge" class="audit-tab-btn px-2 py-1 rounded text-slate-400 hover:text-white">3. Potvrdio</button>
+                </div>
+              </div>
+
+              <div id="auditTabHint" class="text-[11px] text-slate-400 bg-darkCard/80 border border-darkBorder/80 rounded-lg px-3 py-2">
+                Adım 1: Sıfır satış. Potvrdio'dan bahsetmez, sadece 1 dakikalık ekran görüntülü notu göndermek için izin ister.
+              </div>
+
+              <div id="auditSubjectRow" class="space-y-1">
+                <label class="text-[10px] uppercase font-semibold text-slate-400">Konu (Subject)</label>
+                <input id="auditOutreachSubject" type="text" class="w-full bg-darkCard border border-darkBorder rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500" />
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-[10px] uppercase font-semibold text-slate-400">Mesaj Metni</label>
+                <textarea id="auditOutreachBody" rows="11" class="w-full bg-darkCard border border-darkBorder rounded-lg p-3 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-brand-500 font-sans"></textarea>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap pt-1">
+                <button id="btnAuditCopyMsg" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Kopyala</span>
+                </button>
+                <button id="btnAuditSendEmail" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  <span>SMTP ile Gönder</span>
+                </button>
+                <button id="btnAuditOpenViber" type="button" class="hidden px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold items-center gap-1.5">
+                  <span>Kopyala & Viber Aç</span>
+                </button>
+                <button id="btnAuditOpenWA" type="button" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold items-center gap-1.5">
+                  <span>WhatsApp Aç</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="auditEditorNotesBox" class="hidden p-3.5 rounded-xl bg-indigo-950/30 border border-indigo-500/25 space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Anti-AI Editör Kontrol Notu</div>
+              <p id="auditEditorNotesText" class="text-[11px] text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-12 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 border border-slate-700 text-white text-xs px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2">
     <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
@@ -865,5 +1021,6 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="audit-ui.js"></script>
 </body>
 </html>
